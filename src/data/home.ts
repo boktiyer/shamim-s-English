@@ -1,4 +1,4 @@
-import { activePaymentMethods } from "@/lib/site-config";
+import { activePaymentMethods, siteConfig } from "@/lib/site-config";
 
 /**
  * Homepage content: teacher profile, features, testimonials and FAQs.
@@ -14,14 +14,14 @@ export const teacher = {
   qualification: "Ranked in DU B, CU B (English), CU A & GST · Co-Writer, Aspect Series",
   bio: [
     "Shamim Sir has been teaching English to HSC and admission candidates for over 5 years. His classes turn difficult grammar rules into simple, memorable patterns that students can use in the exam hall.",
-    "More than 1,000 of his students have achieved GPA 5 in English and secured seats at top public universities, medical colleges and engineering institutes across Bangladesh.",
+    `More than ${siteConfig.stats.gpa5Count} of his students have achieved GPA 5 in English, and many have secured seats at top public universities, medical colleges and engineering institutes across Bangladesh.`,
   ],
   highlights: [
     "5+ years of classroom & online teaching",
     "Co-Writer, Aspect Series",
     "Ranked in DU B, CU B (English), CU A & GST",
     "Specialist in HSC board & varsity admission English",
-    "1,000+ GPA 5 and admission success stories",
+    `${siteConfig.stats.gpa5Count}+ GPA 5 and admission success stories`,
   ],
 };
 

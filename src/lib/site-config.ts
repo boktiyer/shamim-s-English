@@ -50,6 +50,8 @@ export type SiteConfig = {
     /** Students before online enrollment; shown when live counts are 0/unavailable. 0 hides the number. */
     studentBase: number;
     yearsTeaching: number;
+    /** Students with GPA 5 in English. 0 hides the badge. */
+    gpa5Count: number;
     /** Rating is hidden unless BOTH value and source are set. */
     rating: { value: number | null; source: string };
   };
@@ -73,7 +75,6 @@ export const siteConfig: SiteConfig = {
     phone: "01713-620014",
     // TODO(confirm): coaching's own contact email. Empty = hidden.
     email: "",
-    // TODO(confirm): is 01713-620014 on WhatsApp?
     whatsappNumber: "8801713620014",
     whatsappMessage: "আসসালামু আলাইকুম, আমি Shamim's English এর কোর্স সম্পর্কে জানতে চাই।",
     // TODO(confirm): e.g. https://m.me/<page-username>
@@ -91,7 +92,7 @@ export const siteConfig: SiteConfig = {
   },
   payments: [
     { id: "bkash", name: "bKash", number: "01713620014", accountType: "Personal", instruction: "Use Send Money", color: "bg-pink-600" },
-    { id: "nagad", name: "Nagad", number: "", accountType: "Personal", instruction: "Use Send Money", color: "bg-orange-600" },
+    { id: "nagad", name: "Nagad", number: "01713620014", accountType: "Personal", instruction: "Use Send Money", color: "bg-orange-600" },
   ],
   social: {
     facebook: "https://www.facebook.com/share/1UfP99kn5f/",
@@ -103,6 +104,7 @@ export const siteConfig: SiteConfig = {
   stats: {
     studentBase: 1500,
     yearsTeaching: 5,
+    gpa5Count: 300,
     rating: { value: null, source: "" },
   },
   sampleClassYoutubeUrl: "",

@@ -100,15 +100,17 @@ export async function Hero() {
           </div>
 
           {/* Floating result badge */}
+          {siteConfig.stats.gpa5Count > 0 && (
           <div className="absolute -top-3 -left-3 flex items-center gap-3 rounded-2xl bg-background p-3 shadow-lg sm:-left-8 sm:top-10">
             <span className="flex size-10 items-center justify-center rounded-xl bg-highlight text-highlight-foreground">
               <Trophy className="size-5" aria-hidden />
             </span>
             <div className="pr-1">
-              <p className="font-heading text-lg leading-none font-bold">1,000+</p>
+              <p className="font-heading text-lg leading-none font-bold">{siteConfig.stats.gpa5Count.toLocaleString("en-US")}+</p>
               <p className="mt-1 text-xs text-muted-foreground">GPA 5 in English</p>
             </div>
           </div>
+          )}
         </div>
       </Container>
     </section>
