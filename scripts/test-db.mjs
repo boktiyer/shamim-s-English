@@ -19,7 +19,8 @@ await db.exec(`
   create table auth.users (
     id uuid primary key default gen_random_uuid(),
     email text,
-    raw_user_meta_data jsonb default '{}'::jsonb
+    raw_user_meta_data jsonb default '{}'::jsonb,
+    raw_app_meta_data jsonb default '{}'::jsonb
   );
   create function auth.uid() returns uuid language sql stable as $$
     select nullif(nullif(current_setting('request.jwt.claims', true), '')::json ->> 'sub', '')::uuid
@@ -274,6 +275,9 @@ check("book-assets bucket is public", (await db.query("select public from storag
 await expectError("student cannot upload book covers", () => as(S, "insert into storage.objects (bucket_id,name) values ('book-assets',$1)", [`covers/${paidBook}/x.jpg`]));
 await as(ADMIN, "insert into storage.objects (bucket_id,name) values ('book-assets',$1)", [`covers/${paidBook}/cover.jpg`]);
 check("admin can upload book covers", (await as(ADMIN, "select name from storage.objects where bucket_id='book-assets'")).rows.length === 1);
+
+// Batches, Student-ID accounts, exams (migrations 13-15)
+await (await import("./test-exams.mjs")).run({ db, as, check, expectError, ADMIN, anon, aId });
 
 console.log("\nmisc");
 const before = (await db.query("select updated_at from public.courses where id=$1", [course])).rows[0].updated_at;
