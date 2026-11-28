@@ -20,3 +20,8 @@ export function pluralize(count: number, singular: string, plural = `${singular}
 export function plural(count: number, singular: string, pluralForm = `${singular}s`) {
   return count === 1 ? singular : pluralForm;
 }
+
+/** 125 -> "2m 05s" */
+export function formatDuration(seconds: number) {
+  return `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, "0")}s`;
+}

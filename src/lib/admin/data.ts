@@ -275,13 +275,14 @@ export type AdminNotice = {
   published_at: string;
   course_id: string | null;
   course: { title: string } | null;
+  batch_ids: string[] | null;
 };
 
 export async function getNotices() {
   const supabase = await createClient();
   const res = await supabase
     .from("notices")
-    .select("id, title, body, is_published, is_pinned, published_at, course_id, course:courses(title)")
+    .select("id, title, body, is_published, is_pinned, published_at, course_id, batch_ids, course:courses(title)")
     .order("is_pinned", { ascending: false })
     .order("published_at", { ascending: false });
   return check("notices", res) as unknown as AdminNotice[];

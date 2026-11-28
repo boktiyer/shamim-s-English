@@ -648,7 +648,11 @@ function readNotice(fd: FormData) {
   const course_id = optStr(fd, "course_id");
   if (!title || !body) return { error: "Enter a title and message." } as const;
   if (course_id && !UUID.test(course_id)) return { error: "Invalid course." } as const;
-  return { data: { title, body, course_id, is_published: bool(fd, "is_published"), is_pinned: bool(fd, "is_pinned") } } as const;
+  const batch_ids = fd.getAll("batch_ids").map(String);
+  if (batch_ids.some((b) => !UUID.test(b))) return { error: "Invalid batch." } as const;
+  return {
+    data: { title, body, course_id, batch_ids: batch_ids.length ? batch_ids : null, is_published: bool(fd, "is_published"), is_pinned: bool(fd, "is_pinned") },
+  } as const;
 }
 
 export async function createNotice(_p: FormState, fd: FormData): Promise<FormState> {

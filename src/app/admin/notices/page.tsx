@@ -7,10 +7,11 @@ import { ActionButton, AdminForm } from "@/components/admin/forms";
 import { Checkbox, Field, Select, TextArea, TextInput } from "@/components/admin/fields";
 import { DashboardSkeleton, EmptyState, PageHeader, Panel, StatusBadge, formatDate } from "@/components/dashboard/ui";
 import { createNotice, deleteNotice, updateNotice } from "../actions";
+import { getAdminBatches } from "@/lib/admin/accounts-data";
 
 export const metadata: Metadata = { title: "Notices" };
 
-function NoticeFields({ notice, courses }: { notice?: AdminNotice; courses: AdminCourse[] }) {
+function NoticeFields({ notice, courses, batches }: { notice?: AdminNotice; courses: AdminCourse[]; batches: { id: string; name: string }[] }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {notice && <input type="hidden" name="id" value={notice.id} />}
@@ -24,6 +25,17 @@ function NoticeFields({ notice, courses }: { notice?: AdminNotice; courses: Admi
           options={[{ value: "", label: "Everyone (general notice)" }, ...courses.map((c) => ({ value: c.id, label: `Students of: ${c.title}` }))]}
         />
       </Field>
+      <fieldset className="space-y-2 sm:col-span-2">
+        <legend className="text-sm font-medium">Batches (none ticked = all batches)</legend>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {batches.map((b) => (
+            <label key={b.id} className="flex min-h-11 items-center gap-3 rounded-lg border px-3 text-sm">
+              <input type="checkbox" name="batch_ids" value={b.id} defaultChecked={notice?.batch_ids?.includes(b.id)} className="size-5 accent-primary" />
+              {b.name}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <Field label="Message" className="sm:col-span-2">
         <TextArea name="body" defaultValue={notice?.body} required />
       </Field>
@@ -45,7 +57,7 @@ export default function NoticesPage() {
 
 async function Notices() {
   await requireAdmin("/admin/notices");
-  const [notices, courses] = await Promise.all([getNotices(), getCourses()]);
+  const [notices, courses, batches] = await Promise.all([getNotices(), getCourses(), getAdminBatches()]);
 
   return (
     <div className="space-y-6">
@@ -53,7 +65,7 @@ async function Notices() {
 
       <Panel title="Post a notice">
         <AdminForm action={createNotice} submitLabel="Post notice">
-          <NoticeFields courses={courses} />
+          <NoticeFields courses={courses} batches={batches} />
         </AdminForm>
       </Panel>
 
@@ -76,7 +88,7 @@ async function Notices() {
             <summary className="cursor-pointer text-sm font-medium text-primary">Edit notice</summary>
             <div className="mt-4 space-y-4">
               <AdminForm action={updateNotice} submitLabel="Save notice">
-                <NoticeFields notice={n} courses={courses} />
+                <NoticeFields notice={n} courses={courses} batches={batches} />
               </AdminForm>
               <ActionButton action={deleteNotice} fields={{ id: n.id }} label="Delete notice" variant="destructive" confirmText="Delete this notice?" />
             </div>

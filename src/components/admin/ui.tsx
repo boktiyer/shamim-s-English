@@ -96,17 +96,21 @@ export function FilterBar({
   q,
   searchPlaceholder = "Search…",
   filters = [],
+  search = true,
 }: {
   q?: string;
+  search?: boolean;
   searchPlaceholder?: string;
   filters?: { name: string; label: string; value?: string; options: { value: string; label: string }[] }[];
 }) {
   return (
     <form role="search" className="grid gap-2 sm:flex sm:flex-wrap sm:items-end">
-      <label className="min-w-0 flex-1 sm:min-w-56">
-        <span className="sr-only">Search</span>
-        <input name="q" defaultValue={q} placeholder={searchPlaceholder} className={control} />
-      </label>
+      {search && (
+        <label className="min-w-0 flex-1 sm:min-w-56">
+          <span className="sr-only">Search</span>
+          <input name="q" defaultValue={q} placeholder={searchPlaceholder} className={control} />
+        </label>
+      )}
       {filters.map((f) => (
         <label key={f.name} className="sm:w-48">
           <span className="sr-only">{f.label}</span>
@@ -119,7 +123,7 @@ export function FilterBar({
         </label>
       ))}
       <button type="submit" className={buttonClass({ size: "lg", className: "h-11 px-5" })}>
-        <Search data-icon="inline-start" aria-hidden /> Search
+        <Search data-icon="inline-start" aria-hidden /> {search ? "Search" : "Filter"}
       </button>
     </form>
   );
