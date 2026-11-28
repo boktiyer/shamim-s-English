@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
-import { footerNav, siteConfig } from "@/config/site";
+import { footerNav } from "@/config/site";
+import { directionsHref, siteConfig, telHref } from "@/lib/site-config";
 import { Logo } from "@/components/shared/logo";
 import { FacebookGroupButton, SocialLinks } from "@/components/shared/social-icons";
 import { Container } from "./container";
@@ -14,9 +15,9 @@ async function CopyrightYear() {
 const { contact } = siteConfig;
 
 const contactItems = [
-  { icon: Phone, label: contact.phone, href: `tel:+88${contact.phone.replace(/\D/g, "")}` },
+  { icon: Phone, label: contact.phone, href: telHref },
   { icon: Mail, label: contact.email, href: `mailto:${contact.email}` },
-  { icon: MapPin, label: contact.address },
+  { icon: MapPin, label: siteConfig.address.full, href: directionsHref },
   { icon: Clock, label: contact.hours },
 ].filter((item) => item.label);
 
@@ -77,7 +78,7 @@ export function SiteFooter() {
       </Container>
 
       <div className="border-t">
-        <Container className="flex flex-col items-center justify-between gap-2 py-6 text-sm text-muted-foreground sm:flex-row">
+        <Container className="flex flex-col items-center justify-between gap-2 pt-6 pb-24 text-sm text-muted-foreground sm:flex-row sm:pb-6">
           <p>
             © <CopyrightYear /> {siteConfig.name}. All rights reserved.
           </p>

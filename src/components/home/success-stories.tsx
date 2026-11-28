@@ -1,4 +1,5 @@
-import { Quote, Star } from "lucide-react";
+import Image from "next/image";
+import { CirclePlay, Quote, Star } from "lucide-react";
 import { testimonials } from "@/data/home";
 import { Section } from "@/components/layout/section";
 
@@ -37,10 +38,35 @@ export function SuccessStories() {
             <blockquote className="mt-4 flex-1 leading-relaxed text-primary-foreground/90">
               “{t.quote}”
             </blockquote>
+            {t.videoUrl && (
+              <a
+                href={t.videoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-white/10 px-4 text-sm font-semibold hover:bg-white/20"
+              >
+                <CirclePlay className="size-5 text-highlight" aria-hidden />
+                Watch {t.name.split(" ")[0]}&apos;s story
+              </a>
+            )}
             <figcaption className="mt-6 flex items-center gap-3 border-t border-white/10 pt-5">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-highlight font-semibold text-highlight-foreground">
-                {initials(t.name)}
-              </span>
+              {t.photo ? (
+                <Image
+                  src={t.photo}
+                  alt={`${t.name}, ${t.result}`}
+                  width={44}
+                  height={44}
+                  sizes="44px"
+                  className="size-11 shrink-0 rounded-full object-cover"
+                />
+              ) : (
+                <span
+                  aria-hidden
+                  className="flex size-11 shrink-0 items-center justify-center rounded-full bg-highlight font-semibold text-highlight-foreground"
+                >
+                  {initials(t.name)}
+                </span>
+              )}
               <div className="min-w-0">
                 <p className="font-semibold">{t.name}</p>
                 <p className="truncate text-sm text-primary-foreground/70">{t.institution}</p>

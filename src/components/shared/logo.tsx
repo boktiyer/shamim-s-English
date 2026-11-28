@@ -12,7 +12,7 @@ export function Logo({ className }: { className?: string }) {
         alt=""
         width={323}
         height={137}
-        priority
+        loading="eager"
         className="h-full w-auto"
       />
       <span className="font-redaction text-lg leading-none font-bold whitespace-nowrap text-primary sm:text-2xl">

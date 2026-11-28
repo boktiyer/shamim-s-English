@@ -6,7 +6,7 @@ import {
   siYoutube,
   type SimpleIcon,
 } from "simple-icons";
-import { siteConfig } from "@/config/site";
+import { siteConfig, whatsappHref } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
 function BrandIcon({ icon, className }: { icon: SimpleIcon; className?: string }) {
@@ -27,7 +27,7 @@ const socialLinks = [
   { label: "Facebook", href: siteConfig.social.facebook, icon: siFacebook },
   { label: "YouTube", href: siteConfig.social.youtube, icon: siYoutube },
   { label: "Instagram", href: siteConfig.social.instagram, icon: siInstagram },
-  { label: "WhatsApp", href: siteConfig.social.whatsapp, icon: siWhatsapp },
+  { label: "WhatsApp", href: whatsappHref, icon: siWhatsapp },
   { label: "Telegram", href: siteConfig.social.telegram, icon: siTelegram },
 ].filter((l) => l.href);
 

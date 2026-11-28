@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MessageCircle, Phone } from "lucide-react";
-import { siteConfig } from "@/config/site";
+import { siteConfig, telHref, whatsappHref } from "@/lib/site-config";
+import { JsonLd } from "@/components/shared/json-ld";
 import { faqs } from "@/data/home";
 import {
   Accordion,
@@ -23,9 +24,9 @@ export function Faq() {
           <p className="mt-4 text-lead">
             Can&apos;t find your answer? Our support team is happy to help.
           </p>
-          {siteConfig.social.whatsapp ? (
+          {whatsappHref ? (
             <Link
-              href={siteConfig.social.whatsapp}
+              href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
               className={buttonClass({ variant: "outline", size: "lg", className: "mt-6 h-11 px-5" })}
@@ -35,7 +36,7 @@ export function Faq() {
             </Link>
           ) : (
             <a
-              href={`tel:+88${siteConfig.contact.phone.replace(/\D/g, "")}`}
+              href={telHref}
               className={buttonClass({ variant: "outline", size: "lg", className: "mt-6 h-11 px-5" })}
             >
               <Phone data-icon="inline-start" aria-hidden />
@@ -44,7 +45,7 @@ export function Faq() {
           )}
         </div>
 
-        <Accordion className="gap-3 lg:col-span-8">
+        <Accordion keepMounted hiddenUntilFound className="gap-3 lg:col-span-8">
           {faqs.map((faq) => (
             <AccordionItem
               key={faq.question}
@@ -61,6 +62,17 @@ export function Faq() {
           ))}
         </Accordion>
       </Container>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqs.map((f) => ({
+            "@type": "Question",
+            name: f.question,
+            acceptedAnswer: { "@type": "Answer", text: f.answer },
+          })),
+        }}
+      />
     </section>
   );
 }

@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { siteConfig } from "@/config/site";
+import { siteConfig } from "@/lib/site-config";
+import { Analytics } from "@/components/shared/analytics";
+import { FloatingContact } from "@/components/shared/floating-contact";
+import { JsonLd } from "@/components/shared/json-ld";
 import { fontBangla, fontBody } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -36,31 +39,44 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     siteName: siteConfig.name,
+    url: "/",
     title: "Shamim's English | Shamim Sir – HSC English Teacher, Chawkbazar",
     description:
       "HSC English and Medical & Varsity admission English with Shamim Sir in Chawkbazar, Chittagong.",
-    images: [{ url: "/images/shamim-sir.jpg", alt: "Shamim Sir – Shamim's English" }],
+    images: [{ url: "/images/shamim-sir.jpg", width: 500, height: 600, alt: "Shamim Sir – Shamim's English" }],
   },
-  twitter: { card: "summary_large_image", images: ["/images/shamim-sir.jpg"] },
+  twitter: {
+    card: "summary_large_image",
+    title: "Shamim's English | Shamim Sir – HSC English Teacher, Chawkbazar",
+    description: "HSC English and Medical & Varsity admission English with Shamim Sir in Chawkbazar, Chittagong.",
+    images: ["/images/shamim-sir.jpg"],
+  },
   robots: { index: true, follow: true },
 };
 
+const { contact, address, social } = siteConfig;
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "EducationalOrganization",
+  "@type": ["EducationalOrganization", "LocalBusiness"],
+  "@id": `${siteConfig.url}/#organization`,
   name: siteConfig.name,
   alternateName: ["Shamim Sir", "Shamims English"],
   url: siteConfig.url,
   logo: `${siteConfig.url}/images/logo.png`,
   image: `${siteConfig.url}/images/shamim-sir.jpg`,
-  description: "HSC English and admission English coaching by Shamim Sir in Chawkbazar, Chittagong.",
-  telephone: siteConfig.contact.phone,
+  description: "HSC English and admission English coaching by Shamim Sir in Chawkbazar, Chattogram.",
+  telephone: `+88${contact.phone.replace(/D/g, "")}`,
+  ...(contact.email ? { email: contact.email } : {}),
+  ...(contact.openingHours.length ? { openingHours: contact.openingHours } : {}),
   address: {
     "@type": "PostalAddress",
-    streetAddress: "Lokman Tower (3rd Floor), Lal Chand Road, Gulzar Circle, Chawkbazar",
-    addressLocality: "Chittagong",
-    addressCountry: "BD",
+    streetAddress: address.street,
+    addressLocality: address.locality,
+    addressRegion: address.region,
+    addressCountry: address.country,
   },
+  areaServed: "Chattogram",
+  sameAs: [social.facebook, social.youtube, social.instagram].filter(Boolean),
   founder: { "@type": "Person", name: "Shamim Sir", jobTitle: "English Teacher" },
 };
 
@@ -80,13 +96,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       )}
     >
       <body className="flex min-h-full flex-col">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-        />
+        <JsonLd data={jsonLd} />
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />
+        <FloatingContact />
+        <Analytics />
       </body>
     </html>
   );

@@ -1,13 +1,9 @@
-/** Dummy homepage content: stats, features, testimonials and FAQs. */
+import { activePaymentMethods } from "@/lib/site-config";
 
-/** Students before online enrollment. Active enrollments are added on top of this. */
-export const studentBase = 1500;
-
-export const heroStats: { value: string; label: string; countsStudents?: boolean }[] = [
-  { value: "1,500+", label: "Students", countsStudents: true },
-  { value: "5+", label: "Years Teaching" },
-  { value: "4.9★", label: "Average Rating" },
-];
+/**
+ * Homepage content: teacher profile, features, testimonials and FAQs.
+ * Numbers (students, years, rating) come from src/lib/site-config.ts.
+ */
 
 export const teacher = {
   name: "MMH Shamim",
@@ -67,6 +63,10 @@ export type Testimonial = {
   institution: string;
   result: string;
   quote: string;
+  /** Optional photo, e.g. "/images/stories/nusrat.jpg" (square works best). Falls back to initials. */
+  photo?: string;
+  /** Optional video link (YouTube/Facebook), shown as a "Watch" button. */
+  videoUrl?: string;
 };
 
 export const testimonials: Testimonial[] = [
@@ -128,7 +128,7 @@ export const faqs = [
   {
     question: "How can I pay for a course?",
     answer:
-      "You can pay with bKash, Nagad, Rocket or a bank card. Your course unlocks right after the payment is confirmed.",
+      `Send the course fee to our ${activePaymentMethods.map((m) => m.name).join(" / ")} number (Send Money), then submit the Transaction ID on the course's Enroll page. Your course unlocks right after the payment is verified.`,
   },
   {
     question: "Are the classes in Bangla or English?",

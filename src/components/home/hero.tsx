@@ -2,13 +2,14 @@ import "@fontsource/redaction-10/700.css";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, Sparkles, Trophy } from "lucide-react";
 import { authNav, siteConfig } from "@/config/site";
-import { heroStats, teacher } from "@/data/home";
+import { teacher } from "@/data/home";
 import { buttonClass } from "@/lib/button-class";
 import { Container } from "@/components/layout/container";
 import { TeacherPhoto } from "@/components/shared/teacher-photo";
-import { StudentTotal } from "@/components/shared/student-total";
+import { getStats } from "@/components/shared/stat-list";
 
-export function Hero() {
+export async function Hero() {
+  const stats = await getStats();
   return (
     <section className="relative overflow-hidden bg-brand-soft">
       {/* Soft background shapes */}
@@ -20,7 +21,7 @@ export function Hero() {
         <div className="text-center lg:text-left">
           <p className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-background/80 px-4 py-1.5 text-sm font-medium text-primary shadow-xs">
             <Sparkles className="size-4 text-highlight" aria-hidden />
-            HSC ও ভর্তি পরীক্ষার সেরা ইংরেজি প্রস্তুতি
+            <span lang="bn">{siteConfig.tagline}</span>
           </p>
 
           <h1 className="mt-6 font-redaction text-display">
@@ -67,14 +68,11 @@ export function Hero() {
             </Link>
           </div>
 
-          <dl className="mx-auto mt-10 grid max-w-md grid-cols-3 gap-4 lg:mx-0">
-            {heroStats.map((stat) => (
-              <div key={stat.label}>
-                <dt className="sr-only">{stat.label}</dt>
-                <dd className="font-heading text-2xl font-bold sm:text-3xl">
-                  {stat.countsStudents ? <StudentTotal /> : stat.value}
-                </dd>
-                <dd className="text-sm text-muted-foreground">{stat.label}</dd>
+          <dl className="mx-auto mt-10 grid max-w-md grid-flow-col auto-cols-fr gap-4 lg:mx-0">
+            {stats.map((stat) => (
+              <div key={stat.label} className="flex flex-col-reverse">
+                <dt className="text-sm text-muted-foreground">{stat.label}</dt>
+                <dd className="font-heading text-2xl font-bold sm:text-3xl">{stat.value}</dd>
               </div>
             ))}
           </dl>
@@ -85,8 +83,8 @@ export function Hero() {
           <div aria-hidden className="absolute inset-4 -z-0 rotate-6 rounded-[2rem] bg-highlight/40" />
           <TeacherPhoto
             src={teacher.heroPhoto ?? teacher.photo}
-            alt={siteConfig.teacherName}
-            priority
+            alt={`${siteConfig.teacherName}, HSC & admission English teacher at ${siteConfig.name}`}
+            preload
             className="relative aspect-square rounded-[2rem] shadow-2xl shadow-primary/20 ring-4 ring-white/70"
           />
 

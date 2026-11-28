@@ -13,9 +13,9 @@ export function CtaBanner() {
           <div aria-hidden className="absolute -top-16 -left-16 size-56 rounded-full bg-white/25" />
           <div aria-hidden className="absolute -right-10 -bottom-20 size-64 rounded-full bg-white/20" />
           <div className="relative">
-            <h2 className="text-h1">আজই শুরু করো তোমার প্রস্তুতি</h2>
+            <h2 lang="bn" className="text-h1">আজই শুরু করো তোমার প্রস্তুতি</h2>
             <p className="mx-auto mt-4 max-w-xl text-lg opacity-85">
-              Join <StudentTotal /> students who are already learning English the smart way.
+              Join <StudentTotal fallback="our" /> students who are already learning English the smart way.
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Link

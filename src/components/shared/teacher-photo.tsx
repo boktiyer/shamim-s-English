@@ -6,14 +6,14 @@ type TeacherPhotoProps = {
   src?: string;
   alt: string;
   className?: string;
-  priority?: boolean;
+  preload?: boolean;
 };
 
 /**
  * Shows the teacher's photo, or a styled placeholder until a real photo
  * is added (set `teacher.photo` in src/data/home.ts).
  */
-export function TeacherPhoto({ src, alt, className, priority }: TeacherPhotoProps) {
+export function TeacherPhoto({ src, alt, className, preload }: TeacherPhotoProps) {
   return (
     <div
       className={cn(
@@ -26,8 +26,8 @@ export function TeacherPhoto({ src, alt, className, priority }: TeacherPhotoProp
           src={src}
           alt={alt}
           fill
-          priority={priority}
-          sizes="(min-width: 1024px) 480px, 90vw"
+          preload={preload}
+          sizes="(min-width: 1024px) 480px, (min-width: 640px) 448px, 90vw"
           className="object-cover"
         />
       ) : (

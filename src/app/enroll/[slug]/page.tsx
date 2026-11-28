@@ -18,7 +18,20 @@ import { AdminForm } from "@/components/admin/forms";
 import { ManualPaymentForm } from "./manual-payment-form";
 import { startOnlinePayment } from "./actions";
 
-export const metadata: Metadata = { title: "Enroll" };
+export async function generateMetadata({ params }: PageProps<"/enroll/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const course = await getPublishedCourseBySlug(slug);
+  if (!course) return { title: "Enroll" };
+  const description =
+    course.subtitle ?? `Enroll in ${course.title} with Shamim Sir at Shamim's English, Chawkbazar, Chattogram. Fee ${formatTaka(Number(course.price))}.`;
+  return {
+    title: course.title,
+    description,
+    alternates: { canonical: `/enroll/${course.slug}` },
+    openGraph: { title: course.title, description, url: `/enroll/${course.slug}` },
+    twitter: { title: course.title, description },
+  };
+}
 
 const paymentMessages: Record<string, { type: "success" | "error" | "info"; text: string }> = {
   success: { type: "success", text: "Payment successful! Your course is now unlocked." },

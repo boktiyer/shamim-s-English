@@ -17,18 +17,20 @@ const formatters = {
   compact: new Intl.NumberFormat("en", { notation: "compact" }),
 };
 
-/** Counts from 0 up to `value` the first time it scrolls into view. */
+/**
+ * Shows `value`, animating from 0 the first time it scrolls into view.
+ * The server HTML always contains the real number (never "0"): the
+ * animation only starts after hydration, so slow phones, crawlers and
+ * no-JS visitors see the correct value.
+ */
 export function CountUp({ value, suffix = "", format = "full", durationMs = 1600, className }: CountUpProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useState(value);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setShown(value);
-      return;
-    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let frame = 0;
     const observer = new IntersectionObserver(
       ([entry]) => {

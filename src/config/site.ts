@@ -1,37 +1,8 @@
 /**
- * Central site settings. Change the name, contact details or menu links
- * here and every page picks it up automatically.
- *
+ * Business settings (name, contact, social, payments, stats) live in
+ * src/lib/site-config.ts. This file re-exports them and holds the menus.
  */
-export const siteConfig = {
-  name: "Shamim's English",
-  teacherName: "Shamim Sir (CU)",
-  description:
-    "HSC and university admission English, made simple. Learn from Shamim Sir with structured courses, books and exam-focused practice.",
-  /** Public address. Set NEXT_PUBLIC_SITE_URL (e.g. https://shamimsenglish.com); on Vercel it falls back to the production domain. */
-  url: (
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL}`
-      : "http://localhost:3000")
-  ).replace(/\/+$/, ""),
-  contact: {
-    phone: "01713-620014",
-    /** Leave empty to hide the line in the footer */
-    email: "boktiyerhossen36@gmail.com",
-    address: "Lokman Tower (3rd Floor), Lal Chand Road, Gulzar Circle, Chawkbazar, Chittagong",
-    hours: "",
-  },
-  /** Leave a link empty ("") to hide it. */
-  social: {
-    facebook: "https://www.facebook.com/share/1UfP99kn5f/",
-    facebookGroup: "https://www.facebook.com/share/g/1JEcnxLRJh/",
-    youtube: "https://www.youtube.com/@mmhshamimsir",
-    instagram: "",
-    whatsapp: "",
-    telegram: "",
-  } as Record<"facebook" | "facebookGroup" | "youtube" | "instagram" | "whatsapp" | "telegram", string>,
-} as const;
+export { siteConfig } from "@/lib/site-config";
 
 export type NavItem = {
   title: string;
@@ -69,7 +40,9 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
       { title: "About Teacher", href: "/#about" },
       { title: "Student Achievements", href: "/#achievements" },
       { title: "Success Stories", href: "/#stories" },
+      { title: "How to Enroll", href: "/#enroll" },
       { title: "FAQ", href: "/#faq" },
+      { title: "Location", href: "/#location" },
       { title: "Login", href: "/login" },
     ],
   },

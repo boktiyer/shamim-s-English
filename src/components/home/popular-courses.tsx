@@ -20,7 +20,7 @@ function filterFromHash(hash: string): Filter | null {
   return courseCategories.some((c) => c.id === id) ? (id as CourseCategoryId) : null;
 }
 
-export function PopularCourses({ courses, totalStudents }: { courses: Course[]; totalStudents: number }) {
+export function PopularCourses({ courses, totalStudents }: { courses: Course[]; totalStudents: number | null }) {
   const [active, setActive] = useState<Filter>("all");
 
   // Category cards link to "#courses-<id>": switch the filter when that happens.
@@ -45,7 +45,11 @@ export function PopularCourses({ courses, totalStudents }: { courses: Course[]; 
       title="Start learning today"
       description={
         <>
-          Our most loved courses, chosen by <CountUp value={totalStudents} suffix="+" /> students across Bangladesh.
+          {totalStudents ? (
+            <>Our most loved courses, chosen by <CountUp value={totalStudents} suffix="+" /> students across Bangladesh.</>
+          ) : (
+            "Our most loved courses, chosen by students across Bangladesh."
+          )}
         </>
       }
     >
@@ -68,7 +72,7 @@ export function PopularCourses({ courses, totalStudents }: { courses: Course[]; 
             aria-selected={active === filter.id}
             onClick={() => setActive(filter.id)}
             className={cn(
-              "shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+              "min-h-11 shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors",
               active === filter.id
                 ? "border-primary bg-primary text-primary-foreground"
                 : "bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"

@@ -1,7 +1,9 @@
 import type { CatalogCourse } from "@/lib/catalog";
 /**
- * Dummy course data for the homepage.
- * Later this will come from Supabase instead.
+ * Sample courses: shown until a course is published in the Admin Panel.
+ * Also the starting student number / lesson count for a published course
+ * with the same slug. Read through getDisplayCourses() in src/lib/courses.ts.
+ * Ratings are only shown when site-config has a rating source.
  */
 
 export type CourseCategoryId = "hsc-1st" | "hsc-2nd" | "admission";
@@ -131,6 +133,3 @@ export function getCategory(id: CourseCategoryId) {
   return courseCategories.find((c) => c.id === id)!;
 }
 
-export function countCoursesIn(id: CourseCategoryId) {
-  return courses.filter((c) => c.category === id).length;
-}

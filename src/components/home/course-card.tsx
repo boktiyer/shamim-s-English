@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, Clock, Star, Users } from "lucide-react";
 import { getCategory, type Course } from "@/data/courses";
-import { formatTaka } from "@/lib/format";
+import { formatTaka, plural, pluralize } from "@/lib/format";
+import { displayRating } from "@/lib/site-config";
 import { CountUp } from "@/components/shared/count-up";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/lib/button-class";
@@ -34,16 +35,16 @@ export function CourseCard({ course }: { course: Course }) {
           <Image
             src={course.image}
             unoptimized={course.image.startsWith("http")}
-            alt={course.title}
+            alt={`${course.title} course poster`}
             fill
-            sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
+            sizes="(min-width: 1280px) 384px, (min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw"
             className="object-cover"
           />
         ) : (
           <div className="flex h-full flex-col justify-end p-5 text-white">
             <div aria-hidden className="absolute -top-10 -right-10 size-40 rounded-full bg-white/10" />
             <div aria-hidden className="absolute top-6 right-8 size-16 rounded-full bg-white/10" />
-            <p className="text-xs font-medium tracking-wide text-white/80 uppercase">
+            <p lang="bn" className="text-xs font-medium tracking-wide text-white/80 uppercase">
               {category.banglaTitle}
             </p>
             <p className="mt-1 line-clamp-2 font-heading text-xl font-bold">
@@ -72,12 +73,12 @@ export function CourseCard({ course }: { course: Course }) {
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-2">
           <Badge variant="secondary">{category.title}</Badge>
-          {course.rating && (
+          {displayRating && course.rating ? (
             <span className="flex items-center gap-1 text-sm font-medium">
               <Star className="size-4 fill-highlight text-highlight" aria-hidden />
               {course.rating.toFixed(1)}
             </span>
-          )}
+          ) : null}
         </div>
 
         <h3 className="mt-3 line-clamp-2 text-lg leading-snug font-semibold">
@@ -85,24 +86,24 @@ export function CourseCard({ course }: { course: Course }) {
         </h3>
 
         <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
-          {course.lessons && (
+          {course.lessons ? (
             <li className="flex items-center gap-1.5">
               <BookOpen className="size-4" aria-hidden />
-              {course.lessons} lessons
+              {pluralize(course.lessons, "lesson")}
             </li>
-          )}
-          {course.durationWeeks && (
+          ) : null}
+          {course.durationWeeks ? (
             <li className="flex items-center gap-1.5">
               <Clock className="size-4" aria-hidden />
-              {course.durationWeeks} weeks
+              {pluralize(course.durationWeeks, "week")}
             </li>
-          )}
-          {course.students && (
+          ) : null}
+          {course.students ? (
             <li className="flex items-center gap-1.5">
               <Users className="size-4" aria-hidden />
-              <CountUp value={course.students} suffix="+" /> students
+              <CountUp value={course.students} suffix="+" /> {plural(course.students, "student")}
             </li>
-          )}
+          ) : null}
         </ul>
 
         <div className="mt-auto pt-5">

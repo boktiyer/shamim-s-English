@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { Award, CircleCheck, CirclePlay } from "lucide-react";
 import { siteConfig } from "@/config/site";
-import { heroStats, teacher } from "@/data/home";
+import { teacher } from "@/data/home";
 import { buttonClass } from "@/lib/button-class";
 import { Container } from "@/components/layout/container";
 import { TeacherPhoto } from "@/components/shared/teacher-photo";
 import { FacebookGroupButton } from "@/components/shared/social-icons";
-import { StudentTotal } from "@/components/shared/student-total";
+import { getStats } from "@/components/shared/stat-list";
 
-export function AboutTeacher() {
+export async function AboutTeacher() {
+  const stats = await getStats();
   return (
     <section id="about" className="scroll-mt-16 bg-muted/40 py-16 sm:py-20 lg:py-24">
       <Container className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
@@ -16,13 +17,13 @@ export function AboutTeacher() {
         <div className="relative mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none">
           <TeacherPhoto
             src={teacher.photo}
-            alt={siteConfig.teacherName}
+            alt={`${teacher.name} (${siteConfig.teacherName}) in class`}
             className="aspect-square rounded-3xl shadow-xl"
           />
           <div className="absolute -right-3 -bottom-5 flex items-center gap-3 rounded-2xl bg-primary p-4 text-primary-foreground shadow-lg sm:-right-6">
             <Award className="size-8 text-highlight" aria-hidden />
             <div>
-              <p className="font-heading text-2xl leading-none font-bold">5+</p>
+              <p className="font-heading text-2xl leading-none font-bold">{siteConfig.stats.yearsTeaching}+</p>
               <p className="mt-1 text-xs text-primary-foreground/80">Years of teaching</p>
             </div>
           </div>
@@ -53,11 +54,9 @@ export function AboutTeacher() {
           </ul>
 
           <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4 border-t pt-8">
-            {heroStats.map((stat) => (
+            {stats.map((stat) => (
               <div key={stat.label}>
-                <p className="font-heading text-2xl font-bold text-primary">
-                  {stat.countsStudents ? <StudentTotal /> : stat.value}
-                </p>
+                <p className="font-heading text-2xl font-bold text-primary">{stat.value}</p>
                 <p className="text-sm text-muted-foreground">{stat.label}</p>
               </div>
             ))}

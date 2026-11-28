@@ -1,26 +1,9 @@
 /**
- * Manual payment accounts shown to students on the enroll page.
- * These numbers are public (students send money to them).
- * Set `number` to "" to hide a method.
+ * Manual payment accounts now live in src/lib/site-config.ts (single source).
+ * This file only re-exports them for existing imports.
  */
-export const manualPaymentMethods = [
-  {
-    id: "bkash",
-    name: "bKash",
-    number: "01713620014",
-    accountType: "Personal",
-    instruction: "Use Send Money",
-    color: "bg-pink-600",
-  },
-  {
-    id: "nagad",
-    name: "Nagad",
-    number: "",
-    accountType: "Personal",
-    instruction: "Use Send Money",
-    color: "bg-orange-600",
-  },
-] as const;
+import { activePaymentMethods, siteConfig, type PaymentMethod } from "@/lib/site-config";
 
-export const activeManualMethods = manualPaymentMethods.filter((m) => m.number);
-export type ManualMethodId = (typeof manualPaymentMethods)[number]["id"];
+export const manualPaymentMethods = siteConfig.payments;
+export const activeManualMethods = activePaymentMethods;
+export type ManualMethodId = PaymentMethod["id"];

@@ -27,14 +27,14 @@ export function StudentAchievements() {
                 href={a.image}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={`${a.alt} (open full photo)`}
                 className="group relative block aspect-square overflow-hidden rounded-2xl bg-muted shadow-sm ring-1 ring-black/5"
               >
                 <Image
                   src={a.image}
-                  alt={`${a.title}${a.subtitle ? ` — ${a.subtitle}` : ""}`}
+                  alt={a.alt}
                   fill
-                  priority={featured}
-                  sizes={featured ? "(min-width: 1024px) 600px, 100vw" : "(min-width: 1024px) 300px, 50vw"}
+                  sizes={featured ? "(min-width: 1280px) 616px, (min-width: 1024px) 50vw, 100vw" : "(min-width: 1280px) 300px, (min-width: 1024px) 25vw, 50vw"}
                   className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
                 />
                 {a.tag && !a.poster && (

@@ -24,7 +24,7 @@ export function BookCover({ book }: { book: Pick<Book, "title" | "subtitle" | "c
       {book.cover ? (
         <Image
           src={book.cover}
-          alt={book.title}
+          alt={`${book.title} book cover by Shamim Sir`}
           fill
           sizes="(min-width: 640px) 360px, 50vw"
           className="object-cover"

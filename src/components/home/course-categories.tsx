@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, GraduationCap, Target } from "lucide-react";
 import { courseCategories, type Course, type CourseCategoryId } from "@/data/courses";
 import { Section } from "@/components/layout/section";
 import { cn } from "@/lib/utils";
+import { pluralize } from "@/lib/format";
 
 const categoryIcons: Record<CourseCategoryId, typeof BookOpen> = {
   "hsc-1st": BookOpen,
@@ -36,14 +37,14 @@ export function CourseCategories({ courses }: { courses: Course[] }) {
                 <Icon className="size-7" aria-hidden />
               </span>
               <h3 className="mt-5 text-h3">{category.title}</h3>
-              <p className="mt-1 text-sm font-medium text-muted-foreground">
+              <p lang="bn" className="mt-1 text-sm font-medium text-muted-foreground">
                 {category.banglaTitle}
               </p>
               <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
                 {category.description}
               </p>
               <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary">
-                {courses.filter((c) => c.category === category.id).length} courses
+                {pluralize(courses.filter((c) => c.category === category.id).length, "course")}
                 <ArrowRight
                   className="size-4 transition-transform group-hover:translate-x-1"
                   aria-hidden
