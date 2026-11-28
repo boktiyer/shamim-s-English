@@ -3,6 +3,7 @@ import { siteConfig } from "@/lib/site-config";
 import { Analytics } from "@/components/shared/analytics";
 import { FloatingContact } from "@/components/shared/floating-contact";
 import { JsonLd } from "@/components/shared/json-ld";
+import { ServiceWorkerRegister } from "@/components/shared/service-worker";
 import { fontBangla, fontBody } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -52,6 +53,9 @@ export const metadata: Metadata = {
     images: ["/images/shamim-sir.jpg"],
   },
   robots: { index: true, follow: true },
+  applicationName: siteConfig.name,
+  appleWebApp: { capable: true, title: siteConfig.name, statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 const { contact, address, social } = siteConfig;
@@ -102,6 +106,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteFooter />
         <FloatingContact />
         <Analytics />
+        <ServiceWorkerRegister />
       </body>
     </html>
   );
