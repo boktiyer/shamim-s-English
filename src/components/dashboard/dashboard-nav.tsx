@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BadgeCheck, BookOpen, Bell, CreditCard, FileText, GraduationCap, LayoutDashboard, Library, Package, UserRound, Users } from "lucide-react";
+import { BadgeCheck, BookOpen, ClipboardList, Bell, CreditCard, FileText, GraduationCap, LayoutDashboard, Library, Package, UserRound, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const dashboardNav = [
   { title: "Overview", href: "/dashboard", icon: LayoutDashboard },
+  { title: "Exams", href: "/dashboard/exams", icon: ClipboardList },
   { title: "My Courses", href: "/dashboard/courses", icon: BookOpen },
   { title: "Notes & PDFs", href: "/dashboard/notes", icon: FileText },
   { title: "Notices", href: "/dashboard/notices", icon: Bell },
