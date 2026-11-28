@@ -160,3 +160,37 @@ Videos are private: they play only through short-lived tokens that the server si
 6. Restart `npm run dev`. In **Admin → Courses → a lesson** you can now upload videos (up to 200 MB) or paste the ID of a video uploaded in the Cloudflare dashboard.
 
 When you deploy, add the same five `CLOUDFLARE_*` values to your host's environment variables.
+
+## Student accounts, batches & MCQ exams
+
+**Setup (once):**
+
+1. **Run the migrations.** In Supabase, open **SQL Editor**, paste [`supabase/apply-pending.sql`](supabase/apply-pending.sql) (migrations 13–15) and click **Run**. This creates:
+   - batches, Student-ID accounts, registration requests
+   - exams, questions and attempts
+   - batch notices and site settings
+   - the 3 default batches: `SE25` Admission, `2627` HSC 2027, `2628` HSC 2028
+2. **Add the secret key.** In Vercel, set the env var `SUPABASE_SECRET_KEY` (Supabase → Project Settings → API Keys → Secret key), then redeploy. It is required for Student ID login and for creating students.
+3. **Create the first admin.** Run:
+   ```
+   ADMIN_EMAIL=you@x.com ADMIN_PASSWORD='long-password' npm run seed:admin
+   ```
+   Admins log in at `/login` with their email.
+4. **Optional email.** Set `EMAIL_FROM` and `RESEND_API_KEY` (or `BREVO_API_KEY`). Credentials and reset links are then emailed; without it, use the copy and WhatsApp buttons.
+5. **Recommended.** In Supabase → Authentication → Sign In / Providers, turn off **"Allow new users to sign up"**. Accounts are now created only by admins (`auth.admin.createUser` still works).
+
+**How it works:**
+
+- **Login:** Student ID + password. Passwords live in Supabase Auth (bcrypt), so nobody can read them.
+- **Lock-out:** 5 wrong passwords lock the account for 15 minutes.
+- **Single session:** a new login signs the student out everywhere else.
+- **Temporary passwords** must be changed on first login.
+- **Exam security:** timer, schedule, enrollment and attempt limits are enforced in Postgres functions using the server clock (migration 14). Students cannot read the `questions` table at all, so correct answers never reach the browser during an exam.
+
+**Tests:**
+
+- `npm test` runs both suites below.
+- `npm run test:unit` covers the import parsers.
+- `npm run test:db` runs 176 database and security checks in an in-memory Postgres: ID generation, timer enforcement, negative marking, answer secrecy, RLS.
+
+The admin user guide (Bangla + English) is in [docs/ADMIN_GUIDE.md](docs/ADMIN_GUIDE.md).

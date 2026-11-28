@@ -9,7 +9,9 @@
     "lint": "eslint",
     "test:db": "node scripts/test-db.mjs",
     "stream:setup": "node scripts/cloudflare-stream-setup.mjs",
-    "seed:admin": "node --env-file-if-exists=.env.local scripts/seed-admin.mjs"
+    "seed:admin": "node --env-file-if-exists=.env.local scripts/seed-admin.mjs",
+    "test:unit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/test-unit.mjs",
+    "test": "npm run test:unit && npm run test:db"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
