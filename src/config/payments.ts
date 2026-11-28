@@ -1,9 +1,13 @@
 /**
- * Manual payment accounts now live in src/lib/site-config.ts (single source).
- * This file only re-exports them for existing imports.
+ * Manual payment accounts (bKash/Nagad/Rocket) come from the site settings:
+ * defaults in src/lib/site-config.ts, editable in Admin > Site Settings.
  */
-import { activePaymentMethods, siteConfig, type PaymentMethod } from "@/lib/site-config";
+import { getSiteConfig } from "@/lib/site-settings";
+import type { PaymentMethod } from "@/lib/site-config";
 
-export const manualPaymentMethods = siteConfig.payments;
-export const activeManualMethods = activePaymentMethods;
 export type ManualMethodId = PaymentMethod["id"];
+
+/** Payment methods that have a number set (current settings). */
+export async function getActivePaymentMethods(): Promise<PaymentMethod[]> {
+  return (await getSiteConfig()).links.activePaymentMethods;
+}

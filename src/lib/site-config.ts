@@ -110,30 +110,41 @@ export const siteConfig: SiteConfig = {
   sampleClassYoutubeUrl: "",
 };
 
-/* ---------- Derived helpers (no data here) ---------- */
+/* ---------- Derived helpers (no data here) ----------
+ * deriveLinks() works on any config: the defaults above or the merged
+ * database settings from getSiteConfig() (src/lib/site-settings.ts).
+ * The constants below use the defaults, for code that can't await.
+ */
 
-export const telHref = `tel:+88${siteConfig.contact.phone.replace(/\D/g, "")}`;
+export type SiteLinks = {
+  telHref: string;
+  whatsappHref: string;
+  mapEmbedSrc: string;
+  directionsHref: string;
+  activePaymentMethods: PaymentMethod[];
+  displayRating: { value: number; source: string } | null;
+};
 
-export const whatsappHref = siteConfig.contact.whatsappNumber
-  ? `https://wa.me/${siteConfig.contact.whatsappNumber}?text=${encodeURIComponent(siteConfig.contact.whatsappMessage)}`
-  : "";
+export function deriveLinks(cfg: SiteConfig): SiteLinks {
+  const { contact, address, stats } = cfg;
+  return {
+    telHref: `tel:+88${contact.phone.replace(/\D/g, "")}`,
+    whatsappHref: contact.whatsappNumber
+      ? `https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(contact.whatsappMessage)}`
+      : "",
+    mapEmbedSrc: address.mapEmbedUrl || `https://www.google.com/maps?q=${encodeURIComponent(address.full)}&output=embed`,
+    directionsHref: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address.full)}`,
+    activePaymentMethods: cfg.payments.filter((m) => m.number),
+    displayRating: stats.rating.value && stats.rating.source ? { value: stats.rating.value, source: stats.rating.source } : null,
+  };
+}
 
-export const mapEmbedSrc =
-  siteConfig.address.mapEmbedUrl ||
-  `https://www.google.com/maps?q=${encodeURIComponent(siteConfig.address.full)}&output=embed`;
-
-export const directionsHref = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(siteConfig.address.full)}`;
-
-export const activePaymentMethods = siteConfig.payments.filter((m) => m.number);
-
-/** Rating to display, or null when no source is configured. */
-export const displayRating =
-  siteConfig.stats.rating.value && siteConfig.stats.rating.source ? siteConfig.stats.rating : null;
+export const { telHref, whatsappHref, mapEmbedSrc, directionsHref, activePaymentMethods, displayRating } = deriveLinks(siteConfig);
 
 /** Student number to show: base + live enrollments; null when there is nothing real to show. */
-export function displayStudentCount(liveCount: number | null | undefined) {
+export function displayStudentCount(liveCount: number | null | undefined, base = siteConfig.stats.studentBase) {
   const live = Number.isFinite(liveCount) && (liveCount as number) > 0 ? (liveCount as number) : 0;
-  const total = siteConfig.stats.studentBase + live;
+  const total = base + live;
   return total > 0 ? total : null;
 }
 

@@ -15,7 +15,7 @@ export function Field({ label, className, children }: { label: string; className
 }
 
 export function TextInput({ className, ...props }: React.ComponentProps<"input">) {
-  return <input className={cn(control, "h-10", className)} {...props} />;
+  return <input className={cn(control, "h-11", className)} {...props} />;
 }
 
 export function TextArea({ className, ...props }: React.ComponentProps<"textarea">) {
@@ -28,7 +28,7 @@ export function Select({
   ...props
 }: React.ComponentProps<"select"> & { options: { value: string; label: string }[] }) {
   return (
-    <select className={cn(control, "h-10", className)} {...props}>
+    <select className={cn(control, "h-11", className)} {...props}>
       {options.map((o) => (
         <option key={o.value} value={o.value}>
           {o.label}

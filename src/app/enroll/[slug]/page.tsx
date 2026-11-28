@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CircleCheck, Clock, CreditCard, ShieldCheck, Smartphone } from "lucide-react";
-import { activeManualMethods } from "@/config/payments";
+import { getActivePaymentMethods } from "@/config/payments";
 import { getPublishedCourseBySlug } from "@/lib/catalog";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { getEnrollments, getPayments } from "@/lib/dashboard/data";
@@ -116,6 +116,7 @@ function LoginFirst({ slug }: { slug: string }) {
 }
 
 async function PaymentOptions({ courseId, slug, price, userId }: { courseId: string; slug: string; price: number; userId: string }) {
+  const activeManualMethods = await getActivePaymentMethods();
   const [enrollments, payments] = await Promise.all([getEnrollments(), getPayments()]);
   const enrollment = enrollments.find((e) => e.course?.id === courseId);
 

@@ -1,11 +1,13 @@
 import { MapPin, Navigation, Phone } from "lucide-react";
-import { directionsHref, mapEmbedSrc, siteConfig, telHref } from "@/lib/site-config";
+import { getSiteConfig } from "@/lib/site-settings";
 import { Section } from "@/components/layout/section";
 import { buttonClass } from "@/lib/button-class";
 
 /** Coaching centre address, Google Map and "Get directions". */
-export function Location() {
+export async function Location() {
+  const siteConfig = await getSiteConfig();
   const { address, contact } = siteConfig;
+  const { directionsHref, mapEmbedSrc, telHref } = siteConfig.links;
   return (
     <Section id="location" eyebrow="Visit us" title="Our coaching centre" description="Offline classes in Chawkbazar, Chattogram.">
       <div className="grid gap-6 lg:grid-cols-5">

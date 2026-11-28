@@ -1,7 +1,10 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { siteConfig } from "@/lib/site-config";
+import { getSiteConfig } from "@/lib/site-settings";
 import { Analytics } from "@/components/shared/analytics";
 import { FloatingContact } from "@/components/shared/floating-contact";
+import { HideOnPaths } from "@/components/shared/hide-on-paths";
 import { JsonLd } from "@/components/shared/json-ld";
 import { ServiceWorkerRegister } from "@/components/shared/service-worker";
 import { fontBangla, fontBody } from "@/lib/fonts";
@@ -58,8 +61,10 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-const { contact, address, social } = siteConfig;
-const jsonLd = {
+/** Organization / LocalBusiness JSON-LD from the current site settings. */
+async function OrgJsonLd() {
+  const { contact, address, social } = await getSiteConfig();
+  const jsonLd = {
   "@context": "https://schema.org",
   "@type": ["EducationalOrganization", "LocalBusiness"],
   "@id": `${siteConfig.url}/#organization`,
@@ -82,7 +87,9 @@ const jsonLd = {
   areaServed: "Chattogram",
   sameAs: [social.facebook, social.youtube, social.instagram].filter(Boolean),
   founder: { "@type": "Person", name: "Shamim Sir", jobTitle: "English Teacher" },
-};
+  };
+  return <JsonLd data={jsonLd} />;
+}
 
 export const viewport: Viewport = {
   themeColor: "#8c062c",
@@ -100,11 +107,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       )}
     >
       <body className="flex min-h-full flex-col">
-        <JsonLd data={jsonLd} />
+        <OrgJsonLd />
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />
-        <FloatingContact />
+        <Suspense fallback={null}>
+          <HideOnPaths prefixes={["/admin", "/exam"]}>
+            <FloatingContact />
+          </HideOnPaths>
+        </Suspense>
         <Analytics />
         <ServiceWorkerRegister />
       </body>

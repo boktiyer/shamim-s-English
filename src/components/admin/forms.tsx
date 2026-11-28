@@ -6,6 +6,7 @@ import type { FormState } from "@/lib/auth/validation";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/auth/form-parts";
 import { cn } from "@/lib/utils";
+import { useActionToast } from "./toast";
 
 type Action = (prev: FormState, formData: FormData) => Promise<FormState>;
 
@@ -25,6 +26,7 @@ export function AdminForm({
   compact?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
+  useActionToast(state);
 
   return (
     <form action={formAction} className={cn(compact ? "flex flex-wrap items-end gap-2" : "space-y-4", className)}>
@@ -55,6 +57,7 @@ export function ActionButton({
   variant?: "default" | "outline" | "destructive" | "secondary" | "ghost";
 }) {
   const [state, formAction, pending] = useActionState(action, {});
+  useActionToast(state);
 
   return (
     <form
@@ -67,7 +70,7 @@ export function ActionButton({
       {Object.entries(fields).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-      <Button type="submit" size="sm" variant={variant} disabled={pending}>
+      <Button type="submit" size="sm" variant={variant} disabled={pending} className="h-10 px-3 sm:h-9">
         {pending && <LoaderCircle className="animate-spin" aria-hidden />}
         {label}
       </Button>

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { MessageCircle, Phone } from "lucide-react";
-import { siteConfig, telHref, whatsappHref } from "@/lib/site-config";
+import { getSiteConfig } from "@/lib/site-settings";
 import { JsonLd } from "@/components/shared/json-ld";
-import { faqs } from "@/data/home";
+import { faqs as faqTemplates, fillText } from "@/data/home";
 import {
   Accordion,
   AccordionContent,
@@ -12,7 +12,11 @@ import {
 import { buttonClass } from "@/lib/button-class";
 import { Container } from "@/components/layout/container";
 
-export function Faq() {
+export async function Faq() {
+  const cfg = await getSiteConfig();
+  const { whatsappHref, telHref } = cfg.links;
+  const vars = { gpa5: cfg.stats.gpa5Count, paymentMethods: cfg.links.activePaymentMethods.map((m) => m.name) };
+  const faqs = faqTemplates.map((f) => ({ ...f, answer: fillText(f.answer, vars) }));
   return (
     <section id="faq" className="scroll-mt-16 py-16 sm:py-20 lg:py-24">
       <Container className="grid gap-10 lg:grid-cols-12 lg:gap-16">
@@ -40,7 +44,7 @@ export function Faq() {
               className={buttonClass({ variant: "outline", size: "lg", className: "mt-6 h-11 px-5" })}
             >
               <Phone data-icon="inline-start" aria-hidden />
-              Call {siteConfig.contact.phone}
+              Call {cfg.contact.phone}
             </a>
           )}
         </div>

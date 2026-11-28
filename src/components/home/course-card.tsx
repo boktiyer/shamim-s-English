@@ -3,7 +3,6 @@ import Link from "next/link";
 import { BookOpen, Clock, Star, Users } from "lucide-react";
 import { getCategory, type Course } from "@/data/courses";
 import { formatTaka, plural, pluralize } from "@/lib/format";
-import { displayRating } from "@/lib/site-config";
 import { CountUp } from "@/components/shared/count-up";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass } from "@/lib/button-class";
@@ -73,7 +72,7 @@ export function CourseCard({ course }: { course: Course }) {
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-2">
           <Badge variant="secondary">{category.title}</Badge>
-          {displayRating && course.rating ? (
+          {course.rating ? (
             <span className="flex items-center gap-1 text-sm font-medium">
               <Star className="size-4 fill-highlight text-highlight" aria-hidden />
               {course.rating.toFixed(1)}

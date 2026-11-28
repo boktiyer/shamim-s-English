@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AuthCard } from "@/components/auth/auth-card";
 import { RegistrationForm } from "@/components/auth/registration-form";
 import { getActiveBatches } from "@/lib/batches";
-import { activePaymentMethods } from "@/lib/site-config";
+import { getSiteConfig } from "@/lib/site-settings";
 
 export const metadata: Metadata = {
   title: "Register for a batch",
@@ -34,7 +34,8 @@ export default function RegisterPage() {
 }
 
 async function Form() {
-  const batches = await getActiveBatches();
+  const [batches, cfg] = await Promise.all([getActiveBatches(), getSiteConfig()]);
+  const activePaymentMethods = cfg.links.activePaymentMethods;
   return (
     <RegistrationForm
       batches={batches.map((b) => ({ value: b.id, label: b.name }))}

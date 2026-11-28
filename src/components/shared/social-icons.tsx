@@ -6,7 +6,7 @@ import {
   siYoutube,
   type SimpleIcon,
 } from "simple-icons";
-import { siteConfig, whatsappHref } from "@/lib/site-config";
+import { getSiteConfig } from "@/lib/site-settings";
 import { cn } from "@/lib/utils";
 
 function BrandIcon({ icon, className }: { icon: SimpleIcon; className?: string }) {
@@ -23,20 +23,13 @@ function BrandIcon({ icon, className }: { icon: SimpleIcon; className?: string }
   );
 }
 
-const socialLinks = [
-  { label: "Facebook", href: siteConfig.social.facebook, icon: siFacebook },
-  { label: "YouTube", href: siteConfig.social.youtube, icon: siYoutube },
-  { label: "Instagram", href: siteConfig.social.instagram, icon: siInstagram },
-  { label: "WhatsApp", href: whatsappHref, icon: siWhatsapp },
-  { label: "Telegram", href: siteConfig.social.telegram, icon: siTelegram },
-].filter((l) => l.href);
-
 /** "Join our Facebook Group" button (hidden when no group link is set). */
-export function FacebookGroupButton({ className }: { className?: string }) {
-  if (!siteConfig.social.facebookGroup) return null;
+export async function FacebookGroupButton({ className }: { className?: string }) {
+  const { social } = await getSiteConfig();
+  if (!social.facebookGroup) return null;
   return (
     <a
-      href={siteConfig.social.facebookGroup}
+      href={social.facebookGroup}
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
@@ -51,7 +44,15 @@ export function FacebookGroupButton({ className }: { className?: string }) {
 }
 
 /** Row of round social media buttons. */
-export function SocialLinks({ className }: { className?: string }) {
+export async function SocialLinks({ className }: { className?: string }) {
+  const { social, links } = await getSiteConfig();
+  const socialLinks = [
+    { label: "Facebook", href: social.facebook, icon: siFacebook },
+    { label: "YouTube", href: social.youtube, icon: siYoutube },
+    { label: "Instagram", href: social.instagram, icon: siInstagram },
+    { label: "WhatsApp", href: links.whatsappHref, icon: siWhatsapp },
+    { label: "Telegram", href: social.telegram, icon: siTelegram },
+  ].filter((l) => l.href);
   return (
     <ul className={cn("flex flex-wrap gap-2", className)}>
       {socialLinks.map(({ label, href, icon }) => (

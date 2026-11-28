@@ -1,8 +1,10 @@
-import { siteConfig, youtubeId } from "@/lib/site-config";
+import { youtubeId } from "@/lib/site-config";
+import { getSiteConfig } from "@/lib/site-settings";
 import { Section } from "@/components/layout/section";
 
 /** Free sample class video. Hidden unless sampleClassYoutubeUrl is set in site-config. */
-export function SampleClass() {
+export async function SampleClass() {
+  const siteConfig = await getSiteConfig();
   const id = youtubeId(siteConfig.sampleClassYoutubeUrl);
   if (!id) return null;
   return (

@@ -1,4 +1,3 @@
-import { activePaymentMethods, siteConfig } from "@/lib/site-config";
 
 /**
  * Homepage content: teacher profile, features, testimonials and FAQs.
@@ -14,14 +13,14 @@ export const teacher = {
   qualification: "Ranked in DU B, CU B (English), CU A & GST · Co-Writer, Aspect Series",
   bio: [
     "Shamim Sir has been teaching English to HSC and admission candidates for over 5 years. His classes turn difficult grammar rules into simple, memorable patterns that students can use in the exam hall.",
-    `More than ${siteConfig.stats.gpa5Count} of his students have achieved GPA 5 in English, and many have secured seats at top public universities, medical colleges and engineering institutes across Bangladesh.`,
+    "More than {gpa5} of his students have achieved GPA 5 in English, and many have secured seats at top public universities, medical colleges and engineering institutes across Bangladesh.",
   ],
   highlights: [
     "5+ years of classroom & online teaching",
     "Co-Writer, Aspect Series",
     "Ranked in DU B, CU B (English), CU A & GST",
     "Specialist in HSC board & varsity admission English",
-    `${siteConfig.stats.gpa5Count}+ GPA 5 and admission success stories`,
+    "{gpa5}+ GPA 5 and admission success stories",
   ],
 };
 
@@ -128,7 +127,7 @@ export const faqs = [
   {
     question: "How can I pay for a course?",
     answer:
-      `Send the course fee to our ${activePaymentMethods.map((m) => m.name).join(" / ")} number (Send Money), then submit the Transaction ID on the course's Enroll page. Your course unlocks right after the payment is verified.`,
+      "Send the course fee to our {payment_methods} number (Send Money), then submit the Transaction ID on the course's Enroll page. Your course unlocks right after the payment is verified.",
   },
   {
     question: "Are the classes in Bangla or English?",
@@ -146,3 +145,8 @@ export const faqs = [
       "Call or WhatsApp our support number, or send us an email. Our team replies within working hours, Saturday to Thursday.",
   },
 ];
+
+/** Fills {gpa5} and {payment_methods} in the texts above from the current site settings. */
+export function fillText(text: string, vars: { gpa5: number; paymentMethods: string[] }) {
+  return text.split("{gpa5}").join(String(vars.gpa5)).split("{payment_methods}").join(vars.paymentMethods.join(" / ") || "bKash");
+}

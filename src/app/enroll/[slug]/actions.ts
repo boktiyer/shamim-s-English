@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { siteConfig } from "@/config/site";
-import { activeManualMethods } from "@/config/payments";
+import { getActivePaymentMethods } from "@/config/payments";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentProfile, getCurrentUser } from "@/lib/auth/dal";
@@ -52,6 +52,7 @@ export async function submitManualPayment(_p: FormState, fd: FormData): Promise<
   const values = { method, sender_number: sender, transaction_id: trx };
 
   const fieldErrors: Record<string, string[]> = {};
+  const activeManualMethods = await getActivePaymentMethods();
   if (!activeManualMethods.some((m) => m.id === method)) fieldErrors.method = ["Choose a payment method."];
   if (!BD_PHONE.test(sender)) fieldErrors.sender_number = ["Enter the number you sent the money from (01XXXXXXXXX)."];
   if (!TRX_ID.test(trx)) fieldErrors.transaction_id = ["Enter the Transaction ID from your SMS (letters and numbers)."];

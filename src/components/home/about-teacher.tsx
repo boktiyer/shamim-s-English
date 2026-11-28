@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Award, CircleCheck, CirclePlay } from "lucide-react";
 import { siteConfig } from "@/config/site";
-import { teacher } from "@/data/home";
+import { fillText, teacher } from "@/data/home";
+import { getSiteConfig } from "@/lib/site-settings";
 import { buttonClass } from "@/lib/button-class";
 import { Container } from "@/components/layout/container";
 import { TeacherPhoto } from "@/components/shared/teacher-photo";
@@ -9,7 +10,8 @@ import { FacebookGroupButton } from "@/components/shared/social-icons";
 import { getStats } from "@/components/shared/stat-list";
 
 export async function AboutTeacher() {
-  const stats = await getStats();
+  const [stats, cfg] = await Promise.all([getStats(), getSiteConfig()]);
+  const vars = { gpa5: cfg.stats.gpa5Count, paymentMethods: cfg.links.activePaymentMethods.map((m) => m.name) };
   return (
     <section id="about" className="scroll-mt-16 bg-muted/40 py-16 sm:py-20 lg:py-24">
       <Container className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
@@ -23,7 +25,7 @@ export async function AboutTeacher() {
           <div className="absolute -right-3 -bottom-5 flex items-center gap-3 rounded-2xl bg-primary p-4 text-primary-foreground shadow-lg sm:-right-6">
             <Award className="size-8 text-highlight" aria-hidden />
             <div>
-              <p className="font-heading text-2xl leading-none font-bold">{siteConfig.stats.yearsTeaching}+</p>
+              <p className="font-heading text-2xl leading-none font-bold">{cfg.stats.yearsTeaching}+</p>
               <p className="mt-1 text-xs text-primary-foreground/80">Years of teaching</p>
             </div>
           </div>
@@ -39,13 +41,13 @@ export async function AboutTeacher() {
           <p className="mt-2 font-medium text-muted-foreground">{teacher.qualification}</p>
 
           <div className="mt-6 space-y-4 leading-relaxed text-muted-foreground">
-            {teacher.bio.map((paragraph) => (
+            {teacher.bio.map((p) => fillText(p, vars)).map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
 
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-            {teacher.highlights.map((item) => (
+            {teacher.highlights.map((h) => fillText(h, vars)).map((item) => (
               <li key={item} className="flex items-start gap-3 text-sm font-medium">
                 <CircleCheck className="mt-0.5 size-5 shrink-0 text-success" aria-hidden />
                 {item}
@@ -68,7 +70,7 @@ export async function AboutTeacher() {
                 Learn with Shamim Sir
               </Link>
               <a
-                href={siteConfig.social.youtube}
+                href={cfg.social.youtube}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={buttonClass({

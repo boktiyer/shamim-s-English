@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
-import { activeManualMethods } from "@/config/payments";
+import { getActivePaymentMethods } from "@/config/payments";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/dal";
 import type { FormState } from "@/lib/auth/validation";
@@ -49,6 +49,7 @@ export async function placeBookOrder(_p: FormState, fd: FormData): Promise<FormS
   if (address.length < 10 || address.length > 500) fieldErrors.address = ["Enter the full delivery address (house, road, area, district)."];
   if (note.length > 500) fieldErrors.note = ["Keep the note under 500 characters."];
   if (paid) {
+    const activeManualMethods = await getActivePaymentMethods();
     if (!activeManualMethods.some((m) => m.id === method)) fieldErrors.method = ["Choose a payment method."];
     if (!BD_PHONE.test(sender)) fieldErrors.sender_number = ["Enter the number you sent the money from (01XXXXXXXXX)."];
     if (!TRX_ID.test(trx)) fieldErrors.transaction_id = ["Enter the Transaction ID from your SMS (letters and numbers)."];

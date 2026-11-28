@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookOpenText, CircleCheck, FileDown, FileText, Gift, PackageX, ShoppingCart, Truck, UserRound } from "lucide-react";
-import { activeManualMethods } from "@/config/payments";
+import { getActivePaymentMethods } from "@/config/payments";
 import { getPublishedBookBySlug, type CatalogBook } from "@/lib/books";
 import { getCurrentProfile, getCurrentUser } from "@/lib/auth/dal";
 import { getBookOrders, getEnrollments } from "@/lib/dashboard/data";
@@ -99,6 +99,7 @@ async function BookDetails({ params }: Pick<PageProps<"/books/[slug]">, "params"
 }
 
 async function OrderSection({ book }: { book: CatalogBook }) {
+  const activeManualMethods = await getActivePaymentMethods();
   const user = await getCurrentUser();
   const free = Number(book.price) === 0;
 

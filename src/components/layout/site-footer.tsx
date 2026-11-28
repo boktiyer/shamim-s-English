@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { footerNav } from "@/config/site";
-import { directionsHref, siteConfig, telHref } from "@/lib/site-config";
+import { siteConfig } from "@/lib/site-config";
+import { getSiteConfig } from "@/lib/site-settings";
 import { Logo } from "@/components/shared/logo";
 import { FacebookGroupButton, SocialLinks } from "@/components/shared/social-icons";
 import { Container } from "./container";
@@ -12,16 +13,16 @@ async function CopyrightYear() {
   return new Date().getFullYear();
 }
 
-const { contact } = siteConfig;
+export async function SiteFooter() {
+  const cfg = await getSiteConfig();
+  const { contact } = cfg;
+  const contactItems = [
+    { icon: Phone, label: contact.phone, href: cfg.links.telHref },
+    { icon: Mail, label: contact.email, href: `mailto:${contact.email}` },
+    { icon: MapPin, label: cfg.address.full, href: cfg.links.directionsHref },
+    { icon: Clock, label: contact.hours },
+  ].filter((item) => item.label);
 
-const contactItems = [
-  { icon: Phone, label: contact.phone, href: telHref },
-  { icon: Mail, label: contact.email, href: `mailto:${contact.email}` },
-  { icon: MapPin, label: siteConfig.address.full, href: directionsHref },
-  { icon: Clock, label: contact.hours },
-].filter((item) => item.label);
-
-export function SiteFooter() {
   return (
     <footer id="contact" className="scroll-mt-16 border-t bg-muted/40">
       <Container className="grid grid-cols-2 gap-x-6 gap-y-10 py-14 lg:grid-cols-12">

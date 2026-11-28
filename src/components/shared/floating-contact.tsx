@@ -1,13 +1,15 @@
 import { siWhatsapp, siMessenger } from "simple-icons";
-import { siteConfig, whatsappHref } from "@/lib/site-config";
+import { getSiteConfig } from "@/lib/site-settings";
 
 /**
  * Floating WhatsApp (+ Messenger) buttons, bottom-right.
  * Sits above the iOS home bar; the footer has extra bottom padding on phones
  * so the last line is never hidden behind it.
  */
-export function FloatingContact() {
-  const messenger = siteConfig.contact.messengerUrl;
+export async function FloatingContact() {
+  const cfg = await getSiteConfig();
+  const messenger = cfg.contact.messengerUrl;
+  const { whatsappHref } = cfg.links;
   if (!whatsappHref && !messenger) return null;
   return (
     <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-3 print:hidden">

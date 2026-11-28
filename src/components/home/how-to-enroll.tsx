@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { activePaymentMethods, siteConfig, telHref, whatsappHref } from "@/lib/site-config";
+import { getSiteConfig } from "@/lib/site-settings";
 import { Section } from "@/components/layout/section";
 import { buttonClass } from "@/lib/button-class";
 
 /** Step-by-step enrollment + manual payment numbers (all from site-config). */
-export function HowToEnroll() {
-  const methods = activePaymentMethods;
+export async function HowToEnroll() {
+  const siteConfig = await getSiteConfig();
+  const { telHref, whatsappHref } = siteConfig.links;
+  const methods = siteConfig.links.activePaymentMethods;
   const steps = [
     { title: "Create a free account", text: "Register with your name and phone number." },
     { title: "Choose your course", text: "Open the course and tap “Enroll Now”." },

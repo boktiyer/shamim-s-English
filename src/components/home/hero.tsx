@@ -7,9 +7,10 @@ import { buttonClass } from "@/lib/button-class";
 import { Container } from "@/components/layout/container";
 import { TeacherPhoto } from "@/components/shared/teacher-photo";
 import { getStats } from "@/components/shared/stat-list";
+import { getSiteConfig } from "@/lib/site-settings";
 
 export async function Hero() {
-  const stats = await getStats();
+  const [stats, cfg] = await Promise.all([getStats(), getSiteConfig()]);
   return (
     <section className="relative overflow-hidden bg-brand-soft">
       {/* Soft background shapes */}
@@ -21,7 +22,7 @@ export async function Hero() {
         <div className="text-center lg:text-left">
           <p className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-background/80 px-4 py-1.5 text-sm font-medium text-primary shadow-xs">
             <Sparkles className="size-4 text-highlight" aria-hidden />
-            <span lang="bn">{siteConfig.tagline}</span>
+            <span lang="bn">{cfg.tagline}</span>
           </p>
 
           <h1 className="mt-6 font-redaction text-display">
@@ -100,13 +101,13 @@ export async function Hero() {
           </div>
 
           {/* Floating result badge */}
-          {siteConfig.stats.gpa5Count > 0 && (
+          {cfg.stats.gpa5Count > 0 && (
           <div className="absolute -top-3 -left-3 flex items-center gap-3 rounded-2xl bg-background p-3 shadow-lg sm:-left-8 sm:top-10">
             <span className="flex size-10 items-center justify-center rounded-xl bg-highlight text-highlight-foreground">
               <Trophy className="size-5" aria-hidden />
             </span>
             <div className="pr-1">
-              <p className="font-heading text-lg leading-none font-bold">{siteConfig.stats.gpa5Count.toLocaleString("en-US")}+</p>
+              <p className="font-heading text-lg leading-none font-bold">{cfg.stats.gpa5Count.toLocaleString("en-US")}+</p>
               <p className="mt-1 text-xs text-muted-foreground">GPA 5 in English</p>
             </div>
           </div>
