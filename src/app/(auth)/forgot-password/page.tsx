@@ -9,7 +9,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthCard
       title="Forgot your password?"
-      description="Enter the email you registered with and we'll send you a link to set a new password."
+      description="Enter your Student ID (or email). If your account has an email, we will send a reset link. Otherwise contact us on WhatsApp."
       footer={
         <>
           Remembered it?{" "}

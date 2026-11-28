@@ -16,6 +16,8 @@ import { getSupabaseEnv } from "@/lib/supabase/env";
 export type SessionUser = {
   id: string;
   email: string | null;
+  /** Supabase session id (one per login); used for "single active session". */
+  sessionId: string | null;
 };
 
 /** The logged-in user, or null. Cached for the duration of one request. */
@@ -27,13 +29,31 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims?.sub) return null;
-  return { id: data.claims.sub, email: (data.claims.email as string | undefined) ?? null };
+  return {
+    id: data.claims.sub,
+    email: (data.claims.email as string | undefined) ?? null,
+    sessionId: (data.claims.session_id as string | undefined) ?? null,
+  };
 });
 
-/** Use in protected pages: returns the user or redirects to the login page. */
-export async function requireUser(nextPath = "/dashboard"): Promise<SessionUser> {
+/**
+ * Use in protected pages: returns the user or redirects to the login page.
+ * For students it also enforces (on the server, every request):
+ *  - single active session: an older login is signed out after a newer one
+ *  - suspended accounts are signed out
+ *  - a temporary password must be changed first (/change-password)
+ */
+export async function requireUser(nextPath = "/dashboard", opts: { allowPasswordChange?: boolean } = {}): Promise<SessionUser> {
   const user = await getCurrentUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(nextPath)}`);
+  const profile = await getCurrentProfile();
+  if (profile && profile.role === "student") {
+    if (profile.account_status !== "active") redirect("/auth/signout?reason=suspended");
+    if (profile.active_session_id && profile.active_session_id !== user.sessionId) {
+      redirect("/auth/signout?reason=session");
+    }
+    if (profile.must_change_password && !opts.allowPasswordChange) redirect("/change-password");
+  }
   return user;
 }
 
@@ -64,6 +84,11 @@ export type StudentProfile = {
   college: string | null;
   role: "student" | "admin";
   created_at: string;
+  account_status: "pending" | "active" | "suspended";
+  batch_id: string | null;
+  contact_email: string | null;
+  must_change_password: boolean;
+  active_session_id: string | null;
 };
 
 /** The logged-in user's own profile (RLS guarantees it can only be their own). */
@@ -74,7 +99,7 @@ export const getCurrentProfile = cache(async (): Promise<StudentProfile | null> 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, student_id, full_name, email, phone, college, role, created_at")
+    .select("id, student_id, full_name, email, phone, college, role, created_at, account_status, batch_id, contact_email, must_change_password, active_session_id")
     .eq("id", user.id)
     .single();
 

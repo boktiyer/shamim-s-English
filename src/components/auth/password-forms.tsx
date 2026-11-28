@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { forgotPassword, resendVerification, resetPassword } from "@/app/(auth)/actions";
+import { changePassword, forgotPassword, resendVerification, resetPassword } from "@/app/(auth)/actions";
 import type { FormState } from "@/lib/auth/validation";
 import { Button } from "@/components/ui/button";
 import { FormAlert, FormField, SubmitButton } from "./form-parts";
@@ -16,23 +16,27 @@ export function ForgotPasswordForm() {
     <form action={action} className="space-y-5" noValidate>
       {state.error && <FormAlert type="error">{state.error}</FormAlert>}
       <FormField
-        name="email"
-        label="Email"
-        type="email"
-        autoComplete="email"
-        placeholder="you@example.com"
+        name="identifier"
+        label="Student ID or Email"
+        type="text"
+        autoComplete="username"
+        autoCapitalize="characters"
+        placeholder="e.g. 2627001"
         required
-        defaultValue={state.values?.email}
-        errors={state.fieldErrors?.email}
+        defaultValue={state.values?.identifier}
+        errors={state.fieldErrors?.identifier}
       />
       <SubmitButton pendingText="Sending link…">Send reset link</SubmitButton>
     </form>
   );
 }
 
-/** Sets a new password (user is logged in through the email link). */
-export function ResetPasswordForm() {
-  const [state, action] = useActionState<FormState, FormData>(resetPassword, {});
+/**
+ * Sets a new password: "reset" after an email link, "change" after a
+ * temporary password or from the profile page.
+ */
+export function ResetPasswordForm({ mode = "reset" }: { mode?: "reset" | "change" }) {
+  const [state, action] = useActionState<FormState, FormData>(mode === "change" ? changePassword : resetPassword, {});
 
   return (
     <form action={action} className="space-y-5" noValidate>

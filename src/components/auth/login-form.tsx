@@ -20,14 +20,17 @@ export function LoginForm({ next, notice }: { next?: string; notice?: { type: "e
       <input type="hidden" name="next" value={next ?? ""} />
 
       <FormField
-        name="email"
-        label="Email"
-        type="email"
-        autoComplete="email"
-        placeholder="you@example.com"
+        name="identifier"
+        label="Student ID or Email"
+        type="text"
+        autoComplete="username"
+        autoCapitalize="characters"
+        spellCheck={false}
+        placeholder="e.g. 2627001"
+        hint="স্টুডেন্ট আইডি দিয়ে লগইন করো (admins use email)"
         required
-        defaultValue={state.values?.email}
-        errors={state.fieldErrors?.email}
+        defaultValue={state.values?.identifier}
+        errors={state.fieldErrors?.identifier}
       />
       <FormField
         name="password"
