@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     title: "Shamim's English | Shamim Sir – HSC English Teacher, Chawkbazar",
     description:
       "HSC English and Medical & Varsity admission English with Shamim Sir in Chawkbazar, Chittagong.",
-    images: [{ url: "/images/shamim-sir.jpg", width: 500, height: 600, alt: "Shamim Sir – Shamim's English" }],
+    images: [{ url: "/images/shamim-sir.jpg", width: 1000, height: 1000, alt: "Shamim Sir – Shamim's English" }],
   },
   twitter: {
     card: "summary_large_image",
