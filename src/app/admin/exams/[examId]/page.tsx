@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 import { batchOptions, getAdminBatches } from "@/lib/admin/accounts-data";
 import { getAdminExam, toDhakaInput } from "@/lib/admin/exams-data";
-import { deleteExam, deleteQuestion, duplicateExam, moveQuestion } from "../actions";
+import { deleteExam, deleteQuestion, duplicateExam, moveQuestion, publishExam } from "../actions";
 import { DashboardSkeleton, PageHeader, Panel } from "@/components/dashboard/ui";
 import { StatusPill } from "@/components/admin/ui";
 import { ActionButton } from "@/components/admin/forms";
@@ -73,6 +73,11 @@ async function EditExam({ params, searchParams }: Pick<PageProps<"/admin/exams/[
         <FormAlert type="error">
           <p className="font-semibold">Students can&apos;t take this exam yet:</p>
           <ul className="mt-1 list-disc pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
+          {exam.status !== "published" && exam.batchIds.length > 0 && questions.length > 0 && (
+            <div className="mt-3">
+              <ActionButton action={publishExam} fields={{ id: exam.id }} label="Publish now" variant="default" />
+            </div>
+          )}
         </FormAlert>
       ) : (
         <FormAlert type="success">Live: {students} active student{students === 1 ? "" : "s"} can see this exam in Dashboard → Exams.</FormAlert>

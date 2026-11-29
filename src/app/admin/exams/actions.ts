@@ -294,3 +294,22 @@ export async function createExamFromRows(
   refresh();
   return { success: `Exam created with ${valid.length} questions${m.data.publish ? " and published" : ""}.`, examId: exam.id };
 }
+
+/** One-click publish (needs at least one batch and one question). */
+export async function publishExam(_p: FormState, fd: FormData): Promise<FormState> {
+  if (!(await getAdmin())) return DENIED;
+  const parsed = idSchema.safeParse(pick(fd, ["id"]));
+  if (!parsed.success) return { error: "Invalid exam." };
+  const supabase = await createClient();
+  const [{ count: batches }, { count: questions }] = await Promise.all([
+    supabase.from("exam_batches").select("batch_id", { count: "exact", head: true }).eq("exam_id", parsed.data.id),
+    supabase.from("questions").select("id", { count: "exact", head: true }).eq("exam_id", parsed.data.id),
+  ]);
+  if (!batches) return { error: "Tick at least one batch in Exam settings first." };
+  if (!questions) return { error: "Add questions first." };
+  const { error } = await supabase.from("exams").update({ status: "published" }).eq("id", parsed.data.id);
+  if (error) return { error: "Could not publish the exam." };
+  updateTag("demo-exam");
+  refresh();
+  return { success: "Exam published. Students can see it now." };
+}
