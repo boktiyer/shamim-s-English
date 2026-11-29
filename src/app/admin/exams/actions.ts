@@ -242,3 +242,55 @@ export async function importQuestions(examId: string, rows: QuestionRow[]): Prom
   const skipped = checked.length - valid.length;
   return { success: `Imported ${valid.length} question${valid.length === 1 ? "" : "s"}${skipped ? `, skipped ${skipped} invalid` : ""}.`, imported: valid.length };
 }
+
+// ---------------------------------------------------------------------
+// One step: CSV/XLSX/paste -> a ready exam (settings + questions)
+// ---------------------------------------------------------------------
+const quickSchema = z.object({
+  title: z.string().trim().min(2, "Enter a title").max(200),
+  durationMinutes: z.coerce.number().int().min(1).max(600),
+  negativeMarking: z.coerce.number().min(0).max(100),
+  batchIds: z.array(z.uuid()).min(1, "Choose at least one batch"),
+  publish: z.boolean(),
+});
+
+export async function createExamFromRows(
+  meta: { title: string; durationMinutes: number; negativeMarking: number; batchIds: string[]; publish: boolean },
+  rows: QuestionRow[]
+): Promise<FormState & { examId?: string }> {
+  const admin = await getAdmin();
+  if (!admin) return DENIED;
+  const m = quickSchema.safeParse(meta);
+  if (!m.success) return { error: m.error.issues[0].message };
+  if (!Array.isArray(rows) || rows.length > 1000) return { error: "Invalid questions." };
+  const valid = checkRows(rows.map((r) => ({
+    question: String(r.question ?? ""), option_a: String(r.option_a ?? ""), option_b: String(r.option_b ?? ""),
+    option_c: String(r.option_c ?? ""), option_d: String(r.option_d ?? ""), answer: String(r.answer ?? ""),
+    explanation: String(r.explanation ?? ""), topic: String(r.topic ?? ""),
+  }))).filter((c) => c.errors.length === 0);
+  if (!valid.length) return { error: "No valid questions in the file." };
+
+  const supabase = await createClient();
+  const { data: exam, error } = await supabase
+    .from("exams")
+    .insert({
+      title: m.data.title, duration_minutes: m.data.durationMinutes, negative_marking: m.data.negativeMarking,
+      marks_per_question: 1, status: m.data.publish ? "published" : "draft", shuffle_questions: true, created_by: admin.id,
+    })
+    .select("id")
+    .single();
+  if (error || !exam) return { error: "Could not create the exam." };
+  const [b, q] = await Promise.all([
+    supabase.from("exam_batches").insert(m.data.batchIds.map((batch_id) => ({ exam_id: exam.id, batch_id }))),
+    supabase.from("questions").insert(valid.map(({ row }, i) => ({
+      exam_id: exam.id, question_text: row.question, option_a: row.option_a, option_b: row.option_b, option_c: row.option_c,
+      option_d: row.option_d, correct_option: row.answer, explanation: row.explanation || null, topic: row.topic || null, position: i + 1,
+    }))),
+  ]);
+  if (b.error || q.error) {
+    await supabase.from("exams").delete().eq("id", exam.id);
+    return { error: "Could not save the questions. Nothing was created." };
+  }
+  refresh();
+  return { success: `Exam created with ${valid.length} questions${m.data.publish ? " and published" : ""}.`, examId: exam.id };
+}

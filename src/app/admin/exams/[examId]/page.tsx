@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowDown, ArrowLeft, ArrowUp, ListPlus, Settings2, Upload } from "lucide-react";
 import { requireAdmin } from "@/lib/auth/dal";
+import { createClient } from "@/lib/supabase/server";
 import { batchOptions, getAdminBatches } from "@/lib/admin/accounts-data";
 import { getAdminExam, toDhakaInput } from "@/lib/admin/exams-data";
 import { deleteExam, deleteQuestion, duplicateExam, moveQuestion } from "../actions";
@@ -16,6 +17,11 @@ import { FormAlert } from "@/components/auth/form-parts";
 import { buttonClass } from "@/lib/button-class";
 
 export const metadata: Metadata = { title: "Edit exam" };
+
+/** True when the ISO time is later than now. */
+function isFuture(iso: string | null) {
+  return !!iso && Date.parse(iso) > Date.now();
+}
 
 export default function EditExamPage({ params, searchParams }: PageProps<"/admin/exams/[examId]">) {
   return (
@@ -33,6 +39,18 @@ async function EditExam({ params, searchParams }: Pick<PageProps<"/admin/exams/[
   const [data, batches] = await Promise.all([getAdminExam(examId), getAdminBatches()]);
   if (!data) notFound();
   const { exam, questions } = data;
+  const supabase = await createClient();
+  const { count: students } = exam.batchIds.length
+    ? await supabase.from("batch_enrollments").select("profile_id", { count: "exact", head: true }).in("batch_id", exam.batchIds).eq("status", "active")
+    : { count: 0 };
+  const problems = [
+    exam.status !== "published" && "It is a Draft. Open Exam settings, set Status to Published and save.",
+    !exam.batchIds.length && "No batch is ticked. Tick the batch(es) in Exam settings.",
+    exam.batchIds.length > 0 && !students && "The ticked batches have no active students yet. Approve a registration, add a student, or approve a course payment for that batch.",
+    questions.length === 0 && "There are no questions.",
+    isFuture(exam.start_at) && "The start time is in the future: students see it under Upcoming until then.",
+    exam.end_at && !isFuture(exam.end_at) && "The end time has passed: students can no longer start it.",
+  ].filter(Boolean) as string[];
 
   return (
     <div className="space-y-6">
@@ -50,7 +68,15 @@ async function EditExam({ params, searchParams }: Pick<PageProps<"/admin/exams/[
           </div>
         }
       />
-      {sp.created && <FormAlert type="success">Exam created. Now add questions below, then publish it.</FormAlert>}
+      {sp.created && <FormAlert type="success">Exam created.</FormAlert>}
+      {problems.length ? (
+        <FormAlert type="error">
+          <p className="font-semibold">Students can&apos;t take this exam yet:</p>
+          <ul className="mt-1 list-disc pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
+        </FormAlert>
+      ) : (
+        <FormAlert type="success">Live: {students} active student{students === 1 ? "" : "s"} can see this exam in Dashboard → Exams.</FormAlert>
+      )}
       {sp.duplicated && <FormAlert type="success">This is a copy (saved as draft). Change the title and schedule, then publish.</FormAlert>}
       {exam.status === "published" && questions.length === 0 && <FormAlert type="error">This exam is published but has no questions. Students can&apos;t start it.</FormAlert>}
 

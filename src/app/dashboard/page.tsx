@@ -5,6 +5,7 @@ import { ArrowRight, BookOpen, CircleCheck, CirclePlay, Clock, IdCard, Bell } fr
 import { getCurrentProfile, requireUser } from "@/lib/auth/dal";
 import { getActiveCourses, getEnrollments, getNotices, getPayments } from "@/lib/dashboard/data";
 import { pickContinue } from "@/lib/dashboard/progress";
+import { getMyExams } from "@/lib/exams";
 import { buttonClass } from "@/lib/button-class";
 import { FormAlert } from "@/components/auth/form-parts";
 import { CourseProgressCard } from "@/components/dashboard/course-progress-card";
@@ -23,13 +24,14 @@ export default function DashboardPage({ searchParams }: PageProps<"/dashboard">)
 
 async function Overview({ searchParams }: Pick<PageProps<"/dashboard">, "searchParams">) {
   await requireUser("/dashboard");
-  const [profile, params, { courses, completedIds, lastActivity }, enrollments, payments, notices] = await Promise.all([
+  const [profile, params, { courses, completedIds, lastActivity }, enrollments, payments, notices, exams] = await Promise.all([
     getCurrentProfile(),
     searchParams,
     getActiveCourses(),
     getEnrollments(),
     getPayments(),
     getNotices(3),
+    getMyExams(),
   ]);
 
   const continueItem = pickContinue(courses, lastActivity);
@@ -74,6 +76,25 @@ async function Overview({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
           </div>
         ))}
       </dl>
+
+      {/* Exams that can be taken now */}
+      {exams.some((e) => e.state === "live") && (
+        <Panel title="Live exams / চলমান পরীক্ষা" className="border-destructive/30">
+          <ul className="divide-y">
+            {exams.filter((e) => e.state === "live").map((e) => (
+              <li key={e.id} className="flex items-center justify-between gap-3 py-3">
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{e.title}</span>
+                  <span className="text-sm text-muted-foreground">{e.duration_minutes} min</span>
+                </span>
+                <Link href={`/exam/${e.id}`} className={buttonClass({ className: "h-11 shrink-0 px-5" })}>
+                  {e.inProgress ? "Resume" : "Start"}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
 
       {/* Continue learning */}
       {continueItem && (

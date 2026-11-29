@@ -171,4 +171,15 @@ export async function run({ db, as, check, expectError, ADMIN, anon, aId }) {
   check("anyone can read site settings", (await as(anon, "select data from public.site_settings")).rows.length === 1);
   check("student cannot change site settings", (await as(S1, "update public.site_settings set data='{\"x\":1}' returning id")).rows.length === 0);
   check("admin can change site settings", (await as(ADMIN, "update public.site_settings set data='{\"x\":1}' returning id")).rows.length === 1);
+
+  console.log("\nbuying a course unlocks the batch");
+  const admCourse = (await one(ADMIN, "insert into public.courses (slug,title,category,status,price) values ('adm-course','Admission','admission','published',100) returning id")).id;
+  check("S2 cannot see the exam before buying", (await as(S2, "select id from public.exams where id=$1", [exam])).rows.length === 0);
+  const enr = (await raw("insert into public.enrollments (user_id, course_id, status) values ($1,$2,'pending') returning id", [S2.id, admCourse])).rows[0].id;
+  check("pending course payment gives no batch access", (await raw("select 1 from public.batch_enrollments where profile_id=$1 and status='active'", [S2.id])).rows.length === 0);
+  await raw("update public.enrollments set status='active' where id=$1", [enr]);
+  check("approved course -> active batch enrollment", (await raw("select 1 from public.batch_enrollments where profile_id=$1 and batch_id=$2 and status='active'", [S2.id, adm])).rows.length === 1);
+  check("approved course -> student sees the batch exam", (await as(S2, "select id from public.exams where id=$1", [exam])).rows.length === 1);
+  await raw("update public.enrollments set status='cancelled' where id=$1", [enr]);
+  check("cancelled course -> batch access expires", (await raw("select 1 from public.batch_enrollments where profile_id=$1 and batch_id=$2 and status='active'", [S2.id, adm])).rows.length === 0);
 }

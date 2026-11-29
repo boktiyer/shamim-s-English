@@ -51,6 +51,8 @@ for (const file of readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).
     process.exit(1);
   }
 }
+// Migration 16 publishes the homepage courses; start the tests from an empty catalog.
+await db.exec("delete from public.courses");
 
 // ---- Helpers ----
 let passed = 0, failed = 0;
