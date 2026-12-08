@@ -234,3 +234,45 @@
 @utility bg-brand-soft {
   background-image: linear-gradient(180deg, #e6d3d8 0%, #f6edf0 45%, var(--background) 100%);
 }
+
+/* Floating WhatsApp moves above the phone-only sticky "Enroll Now" bar */
+.floating-contact {
+  transition: transform 0.3s ease;
+}
+@media (max-width: 639px) {
+  body:has(#sticky-enroll[data-show="true"]) .floating-contact {
+    transform: translateY(-4.75rem);
+  }
+}
+
+/* Light scroll-reveal with zero JS (browsers without scroll timelines just show the content) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Consistent card lift on hover (pointer devices only) */
+@media (hover: hover) {
+  .card-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px -12px rgb(140 6 44 / 0.25);
+  }
+}

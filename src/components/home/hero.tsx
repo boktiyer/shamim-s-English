@@ -1,16 +1,28 @@
 import "@fontsource/redaction-10/700.css";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Sparkles, Trophy } from "lucide-react";
-import { authNav, siteConfig } from "@/config/site";
+import { ArrowRight, BadgeCheck, CirclePlay, Sparkles, Trophy } from "lucide-react";
+import { siteConfig } from "@/config/site";
 import { teacher } from "@/data/home";
 import { buttonClass } from "@/lib/button-class";
 import { Container } from "@/components/layout/container";
 import { TeacherPhoto } from "@/components/shared/teacher-photo";
-import { getStats } from "@/components/shared/stat-list";
+import { CountUp } from "@/components/shared/count-up";
 import { getSiteConfig } from "@/lib/site-settings";
+import { getStudentStats } from "@/lib/catalog";
+import { displayStudentCount, youtubeId } from "@/lib/site-config";
 
 export async function Hero() {
-  const [stats, cfg] = await Promise.all([getStats(), getSiteConfig()]);
+  const [cfg, { total }] = await Promise.all([getSiteConfig(), getStudentStats()]);
+  const students = displayStudentCount(total, cfg.stats.studentBase);
+  const trust = [
+    students ? { label: "Students", value: <CountUp value={students} suffix="+" /> } : null,
+    cfg.stats.gpa5Count > 0 ? { label: "GPA 5", value: <CountUp value={cfg.stats.gpa5Count} suffix="+" /> } : null,
+    { label: "Rank holders", value: "DU·CU·GST" },
+  ].filter((t) => t !== null);
+  // "Free demo class": the sample class section if a video is set, otherwise the YouTube channel.
+  const hasSample = Boolean(youtubeId(cfg.sampleClassYoutubeUrl));
+  const demoHref = hasSample ? "/#sample-class" : cfg.social.youtube || "/exam/demo";
+  const demoExternal = !hasSample && Boolean(cfg.social.youtube);
   return (
     <section className="relative overflow-hidden bg-brand-soft">
       {/* Soft background shapes */}
@@ -40,7 +52,11 @@ export async function Hero() {
             </span>
           </h1>
 
-          <p className="mx-auto mt-6 max-w-xl text-lead lg:mx-0">
+          <p className="mx-auto mt-5 max-w-xl text-xl font-semibold leading-snug text-foreground sm:text-2xl lg:mx-0" lang="bn">
+            HSC-তে <span className="text-primary">A+</span> আর Admission-এ <span className="text-primary">চান্স</span> — এক জায়গায় পূর্ণ প্রস্তুতি
+          </p>
+
+          <p className="mx-auto mt-4 max-w-xl text-lead lg:mx-0">
             Simple explanations, smart shortcuts and exam-focused practice for
             HSC 1st Year, HSC 2nd Year and university admission. Learn from{" "}
             <strong className="font-semibold text-foreground">
@@ -50,30 +66,38 @@ export async function Hero() {
           </p>
 
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+            <a
+              href={demoHref}
+              {...(demoExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              className={buttonClass({ size: "lg", className: "h-12 px-6 text-base shadow-lg shadow-primary/25" })}
+            >
+              <CirclePlay data-icon="inline-start" aria-hidden />
+              <span lang="bn">ফ্রি ডেমো ক্লাস</span>
+            </a>
             <Link
               href="/#courses"
-              className={buttonClass({ size: "lg", className: "h-12 px-6 text-base" })}
-            >
-              Explore Courses
-              <ArrowRight data-icon="inline-end" aria-hidden />
-            </Link>
-            <Link
-              href={authNav.register.href}
               className={buttonClass({
                 variant: "outline",
                 size: "lg",
-                className: "h-12 px-6 text-base",
+                className: "h-12 bg-background/80 px-6 text-base",
               })}
             >
-              Join Now
+              <span lang="bn">কোর্স দেখুন</span>
+              <ArrowRight data-icon="inline-end" aria-hidden />
             </Link>
           </div>
+          <p className="mt-4 text-sm text-muted-foreground">
+            <Link href="/exam/demo" className="font-medium text-primary underline-offset-4 hover:underline">
+              <span lang="bn">লগইন ছাড়াই ফ্রি Model Test দাও</span> →
+            </Link>
+          </p>
 
-          <dl className="mx-auto mt-10 grid max-w-md grid-flow-col auto-cols-fr gap-4 lg:mx-0">
-            {stats.map((stat) => (
-              <div key={stat.label} className="flex flex-col-reverse">
-                <dt className="text-sm text-muted-foreground">{stat.label}</dt>
-                <dd className="font-heading text-2xl font-bold sm:text-3xl">{stat.value}</dd>
+          {/* Trust strip */}
+          <dl className="mx-auto mt-8 grid max-w-lg grid-cols-3 divide-x divide-primary/15 rounded-2xl border border-primary/10 bg-background/80 py-4 shadow-sm backdrop-blur lg:mx-0">
+            {trust.map((t) => (
+              <div key={t.label} className="flex flex-col-reverse items-center px-2 text-center">
+                <dt className="mt-1 text-xs text-muted-foreground sm:text-sm">{t.label}</dt>
+                <dd className="font-heading text-lg font-bold text-primary sm:text-2xl">{t.value}</dd>
               </div>
             ))}
           </dl>

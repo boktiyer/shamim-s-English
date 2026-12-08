@@ -12,7 +12,7 @@ export async function FloatingContact() {
   const { whatsappHref } = cfg.links;
   if (!whatsappHref && !messenger) return null;
   return (
-    <div className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-3 print:hidden">
+    <div className="floating-contact fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-3 print:hidden">
       {messenger && (
         <a
           href={messenger}

@@ -7,6 +7,7 @@ import { FloatingContact } from "@/components/shared/floating-contact";
 import { HideOnPaths } from "@/components/shared/hide-on-paths";
 import { JsonLd } from "@/components/shared/json-ld";
 import { ServiceWorkerRegister } from "@/components/shared/service-worker";
+import { StickyEnrollBar } from "@/components/shared/sticky-enroll-bar";
 import { fontBangla, fontBody } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -47,13 +48,13 @@ export const metadata: Metadata = {
     title: "Shamim's English | Shamim Sir – HSC English Teacher, Chawkbazar",
     description:
       "HSC English and Medical & Varsity admission English with Shamim Sir in Chawkbazar, Chittagong.",
-    images: [{ url: "/images/shamim-sir.jpg", width: 1000, height: 1000, alt: "Shamim Sir – Shamim's English" }],
+    images: [{ url: "/images/og-image.jpg", width: 1200, height: 630, alt: "Shamim Sir – Shamim's English, HSC & Admission English Coaching" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Shamim's English | Shamim Sir – HSC English Teacher, Chawkbazar",
     description: "HSC English and Medical & Varsity admission English with Shamim Sir in Chawkbazar, Chittagong.",
-    images: ["/images/shamim-sir.jpg"],
+    images: ["/images/og-image.jpg"],
   },
   robots: { index: true, follow: true },
   applicationName: siteConfig.name,
@@ -74,7 +75,7 @@ async function OrgJsonLd() {
   logo: `${siteConfig.url}/images/logo.png`,
   image: `${siteConfig.url}/images/shamim-sir.jpg`,
   description: "HSC English and admission English coaching by Shamim Sir in Chawkbazar, Chattogram.",
-  telephone: `+88${contact.phone.replace(/D/g, "")}`,
+  telephone: `+88${contact.phone.replace(/\D/g, "")}`,
   ...(contact.email ? { email: contact.email } : {}),
   ...(contact.openingHours.length ? { openingHours: contact.openingHours } : {}),
   address: {
@@ -86,7 +87,15 @@ async function OrgJsonLd() {
   },
   areaServed: "Chattogram",
   sameAs: [social.facebook, social.youtube, social.instagram].filter(Boolean),
-  founder: { "@type": "Person", name: "Shamim Sir", jobTitle: "English Teacher" },
+  founder: {
+    "@type": "Person",
+    "@id": `${siteConfig.url}/#teacher`,
+    name: "Shamim Sir",
+    jobTitle: "English Teacher",
+    image: `${siteConfig.url}/images/shamim-sir.jpg`,
+    alumniOf: { "@type": "CollegeOrUniversity", name: "University of Chittagong" },
+    knowsAbout: ["HSC English", "English Grammar", "University Admission English"],
+  },
   };
   return <JsonLd data={jsonLd} />;
 }
@@ -115,6 +124,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <HideOnPaths prefixes={["/admin", "/exam"]}>
             <FloatingContact />
           </HideOnPaths>
+          <StickyEnrollBar />
         </Suspense>
         <Analytics />
         <ServiceWorkerRegister />

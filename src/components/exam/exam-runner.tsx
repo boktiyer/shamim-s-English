@@ -195,6 +195,20 @@ export function ExamRunner({ paper }: { paper: Paper }) {
     return () => clearInterval(t);
   }, [paper.expires_at, paper.server_now, finish]);
 
+  // Anti-cheat: warn when the student leaves the exam tab/app (count survives refresh).
+  const [tabSwitches, setTabSwitches] = useState(0);
+  useEffect(() => {
+    const key = `exam-tabs:${paper.attempt_id}`;
+    const onHide = () => {
+      if (document.visibilityState !== "hidden") return;
+      const n = Number(localStorage.getItem(key) ?? 0) + 1;
+      localStorage.setItem(key, String(n));
+      setTabSwitches(n);
+    };
+    document.addEventListener("visibilitychange", onHide);
+    return () => document.removeEventListener("visibilitychange", onHide);
+  }, [paper.attempt_id]);
+
   const answered = Object.values(answers).filter((a) => a.o).length;
   const marked = Object.values(answers).filter((a) => a.m).length;
   const low = remaining !== null && remaining <= 5 * 60_000;
@@ -228,6 +242,11 @@ export function ExamRunner({ paper }: { paper: Paper }) {
           <div className="h-full bg-primary transition-all" style={{ width: `${(answered / total) * 100}%` }} />
         </div>
         <p className="sr-only" aria-live="assertive">{announce}</p>
+        {tabSwitches > 0 && (
+          <p role="alert" className="mt-2 rounded-lg bg-amber-100 px-3 py-1.5 text-xs font-medium text-amber-900" lang="bn">
+            ⚠️ তুমি exam চলাকালে {tabSwitches} বার অন্য tab/app-এ গিয়েছো। অন্য tab-এ গেলেও সময় চলতে থাকে — এখানেই থাকো।
+          </p>
+        )}
       </div>
 
       <div className="mt-5 grid gap-6 lg:grid-cols-[1fr_260px]">

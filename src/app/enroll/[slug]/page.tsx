@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CircleCheck, Clock, CreditCard, ShieldCheck, Smartphone } from "lucide-react";
 import { getActivePaymentMethods } from "@/config/payments";
+import { CopyButton } from "@/components/shared/copy-button";
 import { getPublishedCourseBySlug } from "@/lib/catalog";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { getEnrollments, getPayments } from "@/lib/dashboard/data";
@@ -175,12 +176,17 @@ async function PaymentOptions({ courseId, slug, price, userId }: { courseId: str
         <Panel title={online ? "Or pay manually with bKash / Nagad" : "Pay with bKash / Nagad"}>
           <ol className="mb-6 space-y-3 text-sm">
             {activeManualMethods.map((m) => (
-              <li key={m.id} className="flex items-start gap-3 rounded-lg bg-muted/50 p-3">
-                <Smartphone className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-                <span>
-                  <strong>{m.name}</strong> ({m.accountType}): {m.instruction} <strong className="text-primary">{formatTaka(price)}</strong> to{" "}
-                  <span className="font-mono text-base font-bold">{m.number}</span>
-                </span>
+              <li key={m.id} className="rounded-xl border border-primary/15 bg-muted/50 p-3">
+                <div className="flex items-start gap-3">
+                  <Smartphone className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                  <span>
+                    <strong>{m.name}</strong> ({m.accountType}): {m.instruction} <strong className="text-primary">{formatTaka(price)}</strong> to:
+                  </span>
+                </div>
+                <div className="mt-2 flex items-center justify-between gap-3 rounded-lg bg-background px-3 py-2">
+                  <span className="font-mono text-lg font-bold tracking-wider">{m.number}</span>
+                  <CopyButton value={m.number} label="Copy" />
+                </div>
               </li>
             ))}
             <li className="px-1 text-muted-foreground">

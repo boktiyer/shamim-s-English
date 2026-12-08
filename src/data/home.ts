@@ -7,7 +7,7 @@
 export const teacher = {
   name: "MMH Shamim",
   title: "Shamim Sir (CU)",
-  photo: "/images/shamim-sir.jpg" as string | undefined,
+  photo: "/images/shamim-sir.webp" as string | undefined,
   /** Photo in the homepage hero (square) */
   heroPhoto: "/images/shamim-sir-hero.png" as string | undefined,
   qualification: "Ranked in DU B, CU B (English), CU A & GST · Co-Writer, Aspect Series",
@@ -138,6 +138,31 @@ export const faqs = [
     question: "How do I get the printed books?",
     answer:
       "Our books are free for all Shamim's English students. Register, then contact us to get your copy.",
+  },
+  {
+    question: "Payment verify হতে কতক্ষণ লাগে?",
+    answer:
+      "TrxID ও screenshot submit করার পর সাধারণত কয়েক ঘণ্টার মধ্যে (working hours-এ) payment verify করা হয়। Verify হলেই course auto-unlock হবে, আর Dashboard → My Payments-এ status (Pending / Verified / Rejected) দেখতে পারবে।",
+  },
+  {
+    question: "Refund policy কী?",
+    answer:
+      "ভুল নাম্বারে টাকা পাঠালে বা একই course-এর জন্য দুবার pay করলে আমাদের support-এ যোগাযোগ করো, যাচাই করে সমাধান করা হবে। Course access চালু হয়ে যাওয়ার পর সাধারণত refund দেওয়া হয় না।",
+  },
+  {
+    question: "Course access কতদিন থাকবে?",
+    answer:
+      "তোমার batch/course যতদিন চলবে ততদিন সব class recording, PDF ও exam-এ access থাকবে। নির্দিষ্ট course-এর মেয়াদ Enroll page-এ লেখা থাকে।",
+  },
+  {
+    question: "Mobile দিয়ে কি class ও exam দেওয়া যাবে?",
+    answer:
+      "হ্যাঁ। Website-টা mobile-first বানানো — Android/iPhone, tablet বা laptop যেকোনো browser থেকে class দেখা ও MCQ exam দেওয়া যায়। চাইলে 'Add to Home Screen' দিয়ে app-এর মতো ব্যবহার করতে পারো।",
+  },
+  {
+    question: "Exam চলাকালে internet চলে গেলে কী হবে?",
+    answer:
+      "তোমার উত্তর phone-এ save থাকে এবং internet ফিরলে auto-sync হয়। Page refresh করলেও উত্তর হারাবে না; সময় শেষ হলে exam নিজে থেকেই submit হয়ে যায়।",
   },
   {
     question: "Who can I contact if I need help?",

@@ -7,13 +7,16 @@ type TeacherPhotoProps = {
   alt: string;
   className?: string;
   preload?: boolean;
+  /** CSS object-position, e.g. "50% 30%" to keep the face in frame. */
+  position?: string;
+  sizes?: string;
 };
 
 /**
  * Shows the teacher's photo, or a styled placeholder until a real photo
  * is added (set `teacher.photo` in src/data/home.ts).
  */
-export function TeacherPhoto({ src, alt, className, preload }: TeacherPhotoProps) {
+export function TeacherPhoto({ src, alt, className, preload, position, sizes }: TeacherPhotoProps) {
   return (
     <div
       className={cn(
@@ -27,8 +30,9 @@ export function TeacherPhoto({ src, alt, className, preload }: TeacherPhotoProps
           alt={alt}
           fill
           preload={preload}
-          sizes="(min-width: 1024px) 480px, (min-width: 640px) 448px, 90vw"
+          sizes={sizes ?? "(min-width: 1024px) 480px, (min-width: 640px) 448px, 90vw"}
           className="object-cover"
+          style={position ? { objectPosition: position } : undefined}
         />
       ) : (
         <div

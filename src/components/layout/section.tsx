@@ -38,7 +38,7 @@ export function Section({
         {hasHeading && (
           <div
             className={cn(
-              "mb-10 sm:mb-12",
+              "reveal mb-10 sm:mb-12",
               align === "center"
                 ? "mx-auto max-w-2xl text-center"
                 : "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
@@ -51,6 +51,10 @@ export function Section({
                 </p>
               )}
               {title && <h2 className="text-h1">{title}</h2>}
+              <span
+                aria-hidden
+                className={cn("mt-4 block h-1 w-14 rounded-full bg-gradient-to-r from-primary to-highlight", align === "center" && "mx-auto")}
+              />
               {description && <p className="mt-4 text-lead">{description}</p>}
             </div>
             {action && <div className="shrink-0">{action}</div>}

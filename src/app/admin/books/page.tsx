@@ -80,7 +80,7 @@ function BookFiles({ book }: { book: AdminBook }) {
           )}
         </div>
         {book.is_published && (
-          <Link href={`/books/${book.slug}`} target="_blank" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline md:col-span-2">
+          <Link href={`/books/${book.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline md:col-span-2">
             <ExternalLink className="size-4" aria-hidden /> View book page
           </Link>
         )}
