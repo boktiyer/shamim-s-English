@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Trophy } from "lucide-react";
 import { achievements } from "@/data/achievements";
 import { Section } from "@/components/layout/section";
+import { Reveal } from "@/components/shared/scroll-reveal";
 import { cn } from "@/lib/utils";
 
 /**
@@ -23,13 +24,14 @@ export function StudentAchievements() {
           const featured = i === 0;
           return (
             <li key={a.image} className={cn(featured && "col-span-2 lg:row-span-2")}>
-              <a
-                href={a.image}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${a.alt} (open full photo)`}
-                className="group relative block aspect-square overflow-hidden rounded-2xl bg-muted shadow-sm ring-1 ring-black/5"
-              >
+              <Reveal variant="scale" delay={Math.min(i, 7) * 70}>
+                <a
+                  href={a.image}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${a.alt} (open full photo)`}
+                  className="card-lift group relative block aspect-square overflow-hidden rounded-2xl bg-muted shadow-sm ring-1 ring-black/5"
+                >
                 <Image
                   src={a.image}
                   alt={a.alt}
@@ -55,7 +57,8 @@ export function StudentAchievements() {
                   )}
                 </div>
                 )}
-              </a>
+                </a>
+              </Reveal>
             </li>
           );
         })}

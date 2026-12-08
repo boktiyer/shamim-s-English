@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSiteConfig } from "@/lib/site-settings";
 import { Section } from "@/components/layout/section";
+import { Reveal } from "@/components/shared/scroll-reveal";
 import { buttonClass } from "@/lib/button-class";
 
 /** Step-by-step enrollment + manual payment numbers (all from site-config). */
@@ -33,19 +34,23 @@ export async function HowToEnroll() {
       <div className="grid gap-8 lg:grid-cols-2">
         <ol className="space-y-4">
           {steps.map((step, i) => (
-            <li key={step.title} className="flex gap-4 rounded-2xl border bg-card p-5">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground">
-                {i + 1}
-              </span>
-              <div>
-                <h3 className="font-semibold">{step.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
-              </div>
+            <li key={step.title}>
+              <Reveal variant="left" delay={i * 90}>
+                <div className="card-lift flex gap-4 rounded-2xl border bg-card p-5">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary font-heading text-lg font-bold text-primary-foreground">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <h3 className="font-semibold">{step.title}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+                  </div>
+                </div>
+              </Reveal>
             </li>
           ))}
         </ol>
 
-        <div className="flex flex-col gap-4 rounded-2xl border bg-muted/40 p-6">
+        <Reveal variant="right" delay={120} className="flex flex-col gap-4 rounded-2xl border bg-muted/40 p-6">
           <h3 className="text-h3">Payment numbers</h3>
           {methods.length ? (
             <ul className="space-y-3">
@@ -78,7 +83,7 @@ export async function HowToEnroll() {
               {whatsappHref ? "Ask on WhatsApp" : `Call ${siteConfig.contact.phone}`}
             </a>
           </div>
-        </div>
+        </Reveal>
       </div>
     </Section>
   );

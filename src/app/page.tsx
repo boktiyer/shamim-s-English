@@ -5,7 +5,6 @@ import { SampleExam } from "@/components/home/sample-exam";
 import { BooksSection } from "@/components/home/books-section";
 import { AboutTeacher } from "@/components/home/about-teacher";
 import { WhyChoose } from "@/components/home/why-choose";
-import { SuccessStories } from "@/components/home/success-stories";
 import { StudentAchievements } from "@/components/home/student-achievements";
 import { HowToEnroll } from "@/components/home/how-to-enroll";
 import { Faq } from "@/components/home/faq";
@@ -23,7 +22,6 @@ export default function HomePage() {
       <AboutTeacher />
       <WhyChoose />
       <StudentAchievements />
-      <SuccessStories />
       <HowToEnroll />
       <Faq />
       <Location />

@@ -21,7 +21,7 @@ export function CourseCard({ course }: { course: Course }) {
     : 0;
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/5">
+    <article className="card-lift group flex h-full flex-col overflow-hidden rounded-2xl border bg-card">
       {/* Thumbnail */}
       <div
         className={cn(

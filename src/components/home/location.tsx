@@ -1,6 +1,7 @@
 import { MapPin, Navigation, Phone } from "lucide-react";
 import { getSiteConfig } from "@/lib/site-settings";
 import { Section } from "@/components/layout/section";
+import { Reveal } from "@/components/shared/scroll-reveal";
 import { buttonClass } from "@/lib/button-class";
 
 /** Coaching centre address, Google Map and "Get directions". */
@@ -11,7 +12,7 @@ export async function Location() {
   return (
     <Section id="location" eyebrow="Visit us" title="Our coaching centre" description="Offline classes in Chawkbazar, Chattogram.">
       <div className="grid gap-6 lg:grid-cols-5">
-        <div className="flex flex-col gap-4 rounded-2xl border bg-card p-6 lg:col-span-2">
+        <Reveal variant="left" className="flex flex-col gap-4 rounded-2xl border bg-card p-6 lg:col-span-2">
           <p className="flex items-start gap-3">
             <MapPin className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
             <span>{address.full}</span>
@@ -32,8 +33,8 @@ export async function Location() {
             <Navigation data-icon="inline-start" aria-hidden />
             Get directions
           </a>
-        </div>
-        <div className="overflow-hidden rounded-2xl border bg-muted lg:col-span-3">
+        </Reveal>
+        <Reveal variant="right" delay={120} className="overflow-hidden rounded-2xl border bg-muted lg:col-span-3">
           <iframe
             src={mapEmbedSrc}
             title={`Map: ${siteConfig.name}, ${address.full}`}
@@ -41,7 +42,7 @@ export async function Location() {
             referrerPolicy="no-referrer-when-downgrade"
             className="block aspect-[4/3] w-full border-0 sm:aspect-video"
           />
-        </div>
+        </Reveal>
       </div>
     </Section>
   );

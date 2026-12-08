@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Reveal } from "@/components/shared/scroll-reveal";
 import { Container } from "./container";
 
 type SectionProps = React.ComponentProps<"section"> & {
@@ -36,9 +37,10 @@ export function Section({
     >
       <Container className={containerClassName}>
         {hasHeading && (
-          <div
+          <Reveal
+            variant="up"
             className={cn(
-              "reveal mb-10 sm:mb-12",
+              "mb-10 sm:mb-12",
               align === "center"
                 ? "mx-auto max-w-2xl text-center"
                 : "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
@@ -58,7 +60,7 @@ export function Section({
               {description && <p className="mt-4 text-lead">{description}</p>}
             </div>
             {action && <div className="shrink-0">{action}</div>}
-          </div>
+          </Reveal>
         )}
         {children}
       </Container>

@@ -39,7 +39,6 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
     items: [
       { title: "About Teacher", href: "/#about" },
       { title: "Student Achievements", href: "/#achievements" },
-      { title: "Success Stories", href: "/#stories" },
       { title: "How to Enroll", href: "/#enroll" },
       { title: "FAQ", href: "/#faq" },
       { title: "Location", href: "/#location" },

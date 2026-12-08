@@ -5,6 +5,7 @@ import { fillText, teacher } from "@/data/home";
 import { getSiteConfig } from "@/lib/site-settings";
 import { buttonClass } from "@/lib/button-class";
 import { Container } from "@/components/layout/container";
+import { Reveal } from "@/components/shared/scroll-reveal";
 import { TeacherPhoto } from "@/components/shared/teacher-photo";
 import { FacebookGroupButton } from "@/components/shared/social-icons";
 import { getStats } from "@/components/shared/stat-list";
@@ -16,7 +17,7 @@ export async function AboutTeacher() {
     <section id="about" className="scroll-mt-16 bg-muted/40 py-16 sm:py-20 lg:py-24">
       <Container className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
         {/* Photo */}
-        <div className="relative mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-md">
+        <Reveal variant="left" className="relative mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-md">
           <div aria-hidden className="absolute inset-0 translate-x-3 translate-y-3 rounded-3xl bg-primary/15" />
           <TeacherPhoto
             src={teacher.photo}
@@ -37,10 +38,10 @@ export async function AboutTeacher() {
             <p className="text-xs text-muted-foreground">Ranked in</p>
             <p className="text-sm font-bold text-primary">DU · CU · GST</p>
           </div>
-        </div>
+        </Reveal>
 
         {/* Text */}
-        <div className="lg:col-span-7">
+        <Reveal variant="right" delay={120} className="lg:col-span-7">
           <p className="mb-3 text-sm font-semibold tracking-wide text-primary uppercase">
             About the teacher
           </p>
@@ -92,7 +93,7 @@ export async function AboutTeacher() {
               <FacebookGroupButton />
             </div>
           </div>
-        </div>
+        </Reveal>
       </Container>
     </section>
   );

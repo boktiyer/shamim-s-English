@@ -50,11 +50,11 @@ export const books: Book[] = [
     coverTone: "from-brand-crimson to-brand-deep",
   },
   {
-    id: "smart-question-bank",
-    title: "Smart Question Bank",
-    subtitle: "BCS · Dental · Medical",
+    id: "mastery",
+    title: "Mastery",
+    subtitle: "A Complete Practice & Concept Guide · HSC & Admission",
     free: true,
-    cover: "/images/books/smart-question-bank.jpg",
-    coverTone: "from-purple-700 to-violet-900",
+    cover: "/images/books/mastery.webp",
+    coverTone: "from-slate-900 to-blue-950",
   },
 ];

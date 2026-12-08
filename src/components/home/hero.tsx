@@ -32,12 +32,12 @@ export async function Hero() {
       <Container className="relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
         {/* Text */}
         <div className="text-center lg:text-left">
-          <p className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-background/80 px-4 py-1.5 text-sm font-medium text-primary shadow-xs">
+          <p className="hero-enter inline-flex items-center gap-2 rounded-full border border-primary/15 bg-background/80 px-4 py-1.5 text-sm font-medium text-primary shadow-xs">
             <Sparkles className="size-4 text-highlight" aria-hidden />
             <span lang="bn">{cfg.tagline}</span>
           </p>
 
-          <h1 className="mt-6 font-redaction text-display">
+          <h1 className="hero-enter hero-delay-1 mt-6 font-redaction text-display">
             Master English with{" "}
             <span className="relative whitespace-nowrap text-primary">
               Shamim&apos;s English
@@ -52,7 +52,7 @@ export async function Hero() {
             </span>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-xl text-xl font-semibold leading-snug text-foreground sm:text-2xl lg:mx-0" lang="bn">
+          <p className="hero-enter hero-delay-2 mx-auto mt-5 max-w-xl text-xl font-semibold leading-snug text-foreground sm:text-2xl lg:mx-0" lang="bn">
             HSC-তে <span className="text-primary">A+</span> আর Admission-এ <span className="text-primary">চান্স</span> — এক জায়গায় পূর্ণ প্রস্তুতি
           </p>
 
@@ -65,7 +65,7 @@ export async function Hero() {
             and study with confidence.
           </p>
 
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+          <div className="hero-enter hero-delay-3 mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
             <a
               href={demoHref}
               {...(demoExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
@@ -93,7 +93,7 @@ export async function Hero() {
           </p>
 
           {/* Trust strip */}
-          <dl className="mx-auto mt-8 grid max-w-lg grid-cols-3 divide-x divide-primary/15 rounded-2xl border border-primary/10 bg-background/80 py-4 shadow-sm backdrop-blur lg:mx-0">
+          <dl className="hero-enter hero-delay-4 mx-auto mt-8 grid max-w-lg grid-cols-3 divide-x divide-primary/15 rounded-2xl border border-primary/10 bg-background/80 py-4 shadow-sm backdrop-blur lg:mx-0">
             {trust.map((t) => (
               <div key={t.label} className="flex flex-col-reverse items-center px-2 text-center">
                 <dt className="mt-1 text-xs text-muted-foreground sm:text-sm">{t.label}</dt>
@@ -104,7 +104,7 @@ export async function Hero() {
         </div>
 
         {/* Teacher photo */}
-        <div className="relative mx-auto w-full max-w-sm sm:max-w-md">
+        <div className="hero-enter hero-delay-2 relative mx-auto w-full max-w-sm sm:max-w-md">
           <div aria-hidden className="absolute inset-4 -z-0 rotate-6 rounded-[2rem] bg-highlight/40" />
           <TeacherPhoto
             src={teacher.heroPhoto ?? teacher.photo}
@@ -126,7 +126,7 @@ export async function Hero() {
 
           {/* Floating result badge */}
           {cfg.stats.gpa5Count > 0 && (
-          <div className="absolute -top-3 -left-3 flex items-center gap-3 rounded-2xl bg-background p-3 shadow-lg sm:-left-8 sm:top-10">
+          <div className="animate-float-slow absolute -top-3 -left-3 flex items-center gap-3 rounded-2xl bg-background p-3 shadow-lg sm:-left-8 sm:top-10">
             <span className="flex size-10 items-center justify-center rounded-xl bg-highlight text-highlight-foreground">
               <Trophy className="size-5" aria-hidden />
             </span>

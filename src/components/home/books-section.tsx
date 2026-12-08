@@ -7,6 +7,7 @@ import { getPublishedBooks } from "@/lib/books";
 import { formatTaka } from "@/lib/format";
 import { buttonClass } from "@/lib/button-class";
 import { Section } from "@/components/layout/section";
+import { Reveal } from "@/components/shared/scroll-reveal";
 import { cn } from "@/lib/utils";
 
 /** Book cover image, or a generated cover until a real one is added. */
@@ -66,8 +67,9 @@ export async function BooksSection() {
       }
     >
       <div className="mx-auto grid max-w-3xl grid-cols-2 gap-x-5 gap-y-10 sm:gap-x-10">
-        {books.map((book) => (
-          <article key={book.id} className="group flex flex-col">
+        {books.map((book, i) => (
+          <Reveal key={book.id} variant="up" delay={i * 120} className="flex flex-col">
+            <article className="group flex flex-1 flex-col">
             <Link href={book.href ?? `/register?book=${book.id}`} className="px-2 sm:px-4" tabIndex={-1} aria-hidden>
               <BookCover book={book} />
             </Link>
@@ -121,6 +123,7 @@ export async function BooksSection() {
               )}
             </Link>
           </article>
+          </Reveal>
         ))}
       </div>
     </Section>

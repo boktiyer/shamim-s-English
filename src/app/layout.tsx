@@ -7,6 +7,7 @@ import { FloatingContact } from "@/components/shared/floating-contact";
 import { HideOnPaths } from "@/components/shared/hide-on-paths";
 import { JsonLd } from "@/components/shared/json-ld";
 import { ServiceWorkerRegister } from "@/components/shared/service-worker";
+import { ScrollProgress } from "@/components/shared/scroll-reveal";
 import { StickyEnrollBar } from "@/components/shared/sticky-enroll-bar";
 import { fontBangla, fontBody } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
@@ -117,6 +118,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         <OrgJsonLd />
+        <ScrollProgress />
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />

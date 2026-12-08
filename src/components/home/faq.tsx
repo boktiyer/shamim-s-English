@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/accordion";
 import { buttonClass } from "@/lib/button-class";
 import { Container } from "@/components/layout/container";
+import { Reveal } from "@/components/shared/scroll-reveal";
 
 export async function Faq() {
   const cfg = await getSiteConfig();
@@ -20,7 +21,7 @@ export async function Faq() {
   return (
     <section id="faq" className="scroll-mt-16 py-16 sm:py-20 lg:py-24">
       <Container className="grid gap-10 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-4">
+        <Reveal variant="left" className="lg:col-span-4">
           <p className="mb-3 text-sm font-semibold tracking-wide text-primary uppercase">
             FAQ
           </p>
@@ -47,9 +48,10 @@ export async function Faq() {
               Call {cfg.contact.phone}
             </a>
           )}
-        </div>
+        </Reveal>
 
-        <Accordion keepMounted hiddenUntilFound className="gap-3 lg:col-span-8">
+        <Reveal variant="right" delay={100} className="lg:col-span-8">
+          <Accordion keepMounted hiddenUntilFound className="gap-3">
           {faqs.map((faq) => (
             <AccordionItem
               key={faq.question}
@@ -64,7 +66,8 @@ export async function Faq() {
               </AccordionContent>
             </AccordionItem>
           ))}
-        </Accordion>
+          </Accordion>
+        </Reveal>
       </Container>
       <JsonLd
         data={{

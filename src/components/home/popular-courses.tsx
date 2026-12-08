@@ -5,6 +5,7 @@ import { courseCategories, type Course, type CourseCategoryId } from "@/data/cou
 import { Section } from "@/components/layout/section";
 import { cn } from "@/lib/utils";
 import { CountUp } from "@/components/shared/count-up";
+import { Reveal } from "@/components/shared/scroll-reveal";
 import { CourseCard } from "./course-card";
 
 type Filter = "all" | CourseCategoryId;
@@ -84,8 +85,10 @@ export function PopularCourses({ courses, totalStudents }: { courses: Course[]; 
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {visible.map((course) => (
-          <CourseCard key={course.id} course={course} />
+        {visible.map((course, i) => (
+          <Reveal key={course.id} variant="up" delay={Math.min(i, 5) * 80} className="h-full">
+            <CourseCard course={course} />
+          </Reveal>
         ))}
       </div>
     </Section>
