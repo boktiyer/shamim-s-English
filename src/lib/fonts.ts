@@ -1,4 +1,5 @@
-import { Hind_Siliguri, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 
 /** All English text (body and headings). */
 export const fontBody = Inter({
@@ -7,10 +8,15 @@ export const fontBody = Inter({
   display: "swap",
 });
 
-/** Bangla text — used automatically for Bangla characters. */
-export const fontBangla = Hind_Siliguri({
-  subsets: ["bengali"],
-  weight: ["400", "500", "600", "700"],
+/** Bangla text (Kalpurush) — scoped via unicode-range so English always stays in Inter. */
+export const fontBangla = localFont({
+  src: "../fonts/kalpurush.woff2",
+  weight: "400",
+  style: "normal",
   variable: "--font-bangla",
   display: "swap",
+  adjustFontFallback: false,
+  declarations: [
+    { prop: "unicode-range", value: "U+0964-0965, U+0980-09FF, U+200C-200D, U+25CC" },
+  ],
 });
