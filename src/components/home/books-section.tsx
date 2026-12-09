@@ -66,7 +66,14 @@ export async function BooksSection() {
           : "Written by MMH Shamim Sir. Read a free sample, then order a printed copy to your home."
       }
     >
-      <div className="mx-auto grid max-w-3xl grid-cols-2 gap-x-5 gap-y-10 sm:gap-x-10">
+      <div
+        className={cn(
+          "mx-auto grid gap-y-10",
+          books.length >= 3
+            ? "max-w-5xl grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3"
+            : "max-w-3xl grid-cols-2 gap-x-5 sm:gap-x-10"
+        )}
+      >
         {books.map((book, i) => (
           <Reveal key={book.id} variant="up" delay={i * 120} className="flex flex-col">
             <article className="group flex flex-1 flex-col">
@@ -95,9 +102,16 @@ export async function BooksSection() {
                     {formatTaka(book.price ?? 0)}
                   </span>
                   {book.originalPrice && (
-                    <span className="text-sm text-muted-foreground line-through">
-                      {formatTaka(book.originalPrice)}
-                    </span>
+                    <>
+                      <span className="text-sm text-muted-foreground line-through">
+                        {formatTaka(book.originalPrice)}
+                      </span>
+                      {book.price !== undefined && book.originalPrice > book.price && (
+                        <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">
+                          Save {formatTaka(book.originalPrice - book.price)}
+                        </span>
+                      )}
+                    </>
                   )}
                 </>
               )}

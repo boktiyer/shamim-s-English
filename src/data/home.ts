@@ -137,7 +137,7 @@ export const faqs = [
   {
     question: "How do I get the printed books?",
     answer:
-      "Our books are free for all Shamim's English students. Register, then contact us to get your copy.",
+      "You can order any printed book directly from the Books section (special discounted price available), or register and contact our Chawkbazar office / WhatsApp support to collect your copy.",
   },
   {
     question: "Payment verify হতে কতক্ষণ লাগে?",
