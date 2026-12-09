@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BadgeCheck, Bell, BookOpen, ClipboardList, FileSpreadsheet, GraduationCap, Layers, LayoutDashboard,
-  Library, Menu, Package, Settings, UserPlus, Users,
+  Library, Menu, Package, Receipt, Settings, UserPlus, Users,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -31,6 +31,7 @@ export const adminNavGroups = [
   {
     title: "Courses & payments",
     items: [
+      { title: "Admission & Fees", href: "/admin/billing", icon: Receipt },
       { title: "Approvals", href: "/admin/payments", icon: BadgeCheck },
       { title: "Enrollments", href: "/admin/enrollments", icon: GraduationCap },
       { title: "Courses", href: "/admin/courses", icon: BookOpen },
@@ -120,7 +121,7 @@ export function AdminShell({ children, footer }: { children: React.ReactNode; fo
     <ToastProvider>
       <div className="bg-muted/30">
         {/* Mobile top bar */}
-        <div className="sticky top-16 z-30 flex h-14 items-center gap-3 border-b bg-background px-4 lg:hidden">
+        <div className="sticky top-16 z-30 flex h-14 items-center gap-3 border-b bg-background px-4 lg:hidden print:hidden">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
               className="-ml-2 flex size-11 items-center justify-center rounded-lg hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
@@ -144,12 +145,12 @@ export function AdminShell({ children, footer }: { children: React.ReactNode; fo
         </div>
 
         <div className="mx-auto grid max-w-7xl lg:grid-cols-[240px_minmax(0,1fr)]">
-          <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] overflow-y-auto border-r bg-background p-4 lg:block">
+          <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] overflow-y-auto border-r bg-background p-4 lg:block print:hidden">
             <p className="mb-4 px-3 text-sm font-bold">Admin Panel</p>
             <NavLinks />
             <div className="border-t pt-4">{footer}</div>
           </aside>
-          <div className="min-w-0 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</div>
+          <div className="min-w-0 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:p-0">{children}</div>
         </div>
       </div>
     </ToastProvider>

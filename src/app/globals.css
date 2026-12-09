@@ -338,3 +338,20 @@
     box-shadow: 0 12px 28px -12px rgb(140 6 44 / 0.25);
   }
 }
+
+@page {
+  size: auto;
+  margin: 10mm;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .invoice-sheet,
+  .invoice-sheet * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

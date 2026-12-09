@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CircleCheck, CirclePlay, Clock, IdCard, Bell } from "lucide-react";
+import { ArrowRight, BookOpen, CircleCheck, CirclePlay, Clock, IdCard, Bell, Receipt } from "lucide-react";
 import { getCurrentProfile, requireUser } from "@/lib/auth/dal";
 import { getActiveCourses, getEnrollments, getNotices, getPayments } from "@/lib/dashboard/data";
+import { getMyFeeAccounts } from "@/lib/billing";
 import { pickContinue } from "@/lib/dashboard/progress";
 import { getMyExams } from "@/lib/exams";
+import { formatTaka } from "@/lib/format";
 import { buttonClass } from "@/lib/button-class";
 import { FormAlert } from "@/components/auth/form-parts";
 import { CourseProgressCard } from "@/components/dashboard/course-progress-card";
@@ -24,7 +26,7 @@ export default function DashboardPage({ searchParams }: PageProps<"/dashboard">)
 
 async function Overview({ searchParams }: Pick<PageProps<"/dashboard">, "searchParams">) {
   await requireUser("/dashboard");
-  const [profile, params, { courses, completedIds, lastActivity }, enrollments, payments, notices, exams] = await Promise.all([
+  const [profile, params, { courses, completedIds, lastActivity }, enrollments, payments, notices, exams, feeData] = await Promise.all([
     getCurrentProfile(),
     searchParams,
     getActiveCourses(),
@@ -32,6 +34,7 @@ async function Overview({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
     getPayments(),
     getNotices(3),
     getMyExams(),
+    getMyFeeAccounts(),
   ]);
 
   const continueItem = pickContinue(courses, lastActivity);
@@ -76,6 +79,28 @@ async function Overview({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
           </div>
         ))}
       </dl>
+
+      {feeData.summary.totalDue > 0 && (
+        <Panel className="border-amber-500/40 bg-amber-500/5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <Receipt className="mt-0.5 size-5 shrink-0 text-amber-700 dark:text-amber-300" aria-hidden />
+              <div className="text-sm">
+                <p className="font-semibold">
+                  Pending Course Fee Due: <span className="font-mono text-amber-800 dark:text-amber-200">{formatTaka(feeData.summary.totalDue)}</span>
+                </p>
+                <p className="text-muted-foreground">
+                  Paid: {formatTaka(feeData.summary.totalPaid)} of {formatTaka(feeData.summary.totalAgreed)} · View due details &amp; printable invoices.
+                </p>
+              </div>
+            </div>
+            <Link href="/dashboard/payments" className={buttonClass({ variant: "outline", size: "sm", className: "h-10 shrink-0 px-4" })}>
+              View Invoices
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </div>
+        </Panel>
+      )}
 
       {/* Exams that can be taken now */}
       {exams.some((e) => e.state === "live") && (

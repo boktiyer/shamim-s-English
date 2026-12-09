@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import {
-  ArrowRight, BadgeCheck, Bell, CalendarClock, ClipboardList, Clock, FilePlus2, PenLine, UserPlus, Users, Wallet,
+  ArrowRight, BadgeCheck, CalendarClock, ClipboardList, Clock, FilePlus2, PenLine, Receipt, UserPlus, Users, Wallet,
 } from "lucide-react";
 import { requireAdmin } from "@/lib/auth/dal";
 import { getPayments, getStats } from "@/lib/admin/data";
 import { getDashboardData } from "@/lib/admin/accounts-data";
+import { getAdminFeeKpi } from "@/lib/billing";
 import { formatTaka } from "@/lib/format";
 import { DashboardSkeleton, EmptyState, PageHeader, Panel, formatDate } from "@/components/dashboard/ui";
 import { KpiCard } from "@/components/admin/ui";
@@ -23,20 +24,25 @@ const dateTime = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeSty
 
 async function Overview() {
   const admin = await requireAdmin("/admin");
-  const [d, stats, pending] = await Promise.all([getDashboardData(), getStats(), getPayments("pending", 5)]);
+  const [d, stats, pending, feeKpi] = await Promise.all([
+    getDashboardData(),
+    getStats(),
+    getPayments("pending", 5),
+    getAdminFeeKpi(),
+  ]);
 
   const quickActions = [
+    { href: "/admin/billing", label: "Admission & Fees", icon: Receipt },
     { href: "/admin/students#add", label: "Add student", icon: UserPlus },
     { href: "/admin/registrations", label: "Review registrations", icon: BadgeCheck },
     { href: "/admin/exams/new", label: "New exam", icon: FilePlus2 },
-    { href: "/admin/notices", label: "Post notice", icon: Bell },
   ];
 
   return (
     <div className="space-y-6">
       <PageHeader title={`Welcome, ${admin.full_name.split(" ")[0] || "Admin"}`} description={`Admin Panel · ${formatDate(new Date().toISOString())}`} />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <KpiCard icon={Users} label="Total students" value={d.students} href="/admin/students" />
         <KpiCard
           icon={Clock}
@@ -44,6 +50,13 @@ async function Overview() {
           value={d.pendingRequests + d.pendingPayments}
           href={d.pendingRequests ? "/admin/registrations" : "/admin/payments"}
           tone={d.pendingRequests + d.pendingPayments ? "warning" : "primary"}
+        />
+        <KpiCard
+          icon={Receipt}
+          label={`Total due (${feeKpi.dueStudentsCount})`}
+          value={formatTaka(feeKpi.totalDue)}
+          href="/admin/billing?filter=due"
+          tone={feeKpi.totalDue > 0 ? "warning" : "success"}
         />
         <KpiCard icon={ClipboardList} label="Active exams" value={d.activeExams} href="/admin/exams" tone="success" />
         <KpiCard icon={PenLine} label="Exam attempts today" value={d.attemptsToday} href="/admin/results" />

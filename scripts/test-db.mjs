@@ -281,6 +281,44 @@ check("admin can upload book covers", (await as(ADMIN, "select name from storage
 // Batches, Student-ID accounts, exams (migrations 13-15)
 await (await import("./test-exams.mjs")).run({ db, as, check, expectError, ADMIN, anon, aId });
 
+console.log("\nstudent fee billing & invoices");
+const feeAcc = (
+  await as(
+    ADMIN,
+    "insert into public.student_fee_accounts (user_id, course_title, standard_fee, agreed_fee, due_date, created_by) values ($1, 'HSC 2028 Regular Batch', 8000, 7000, '2026-12-31', $2) returning id, paid_amount, due_amount",
+    [aId, adminId]
+  )
+).rows[0];
+check("fee account starts with 0 paid and 7000 due", Number(feeAcc?.paid_amount) === 0 && Number(feeAcc?.due_amount) === 7000);
+
+const r1 = (
+  await as(
+    ADMIN,
+    "insert into public.fee_receipts (fee_account_id, user_id, amount, method, received_by) values ($1, $2, 3500, 'cash', $3) returning id, receipt_no",
+    [feeAcc.id, aId, adminId]
+  )
+).rows[0];
+check("first receipt auto-generates INV-YY-00001", /^INV-\d{2}-\d{5}$/.test(r1?.receipt_no ?? ""));
+const accAfter1 = (await as(ADMIN, "select paid_amount, due_amount from public.student_fee_accounts where id=$1", [feeAcc.id])).rows[0];
+check("first payment updates paid=3500, due=3500", Number(accAfter1?.paid_amount) === 3500 && Number(accAfter1?.due_amount) === 3500);
+
+await as(
+  ADMIN,
+  "insert into public.fee_receipts (fee_account_id, user_id, amount, method, transaction_id, received_by) values ($1, $2, 3500, 'bkash', 'TRX998877', $3)",
+  [feeAcc.id, aId, adminId]
+);
+const accAfter2 = (await as(ADMIN, "select paid_amount, due_amount from public.student_fee_accounts where id=$1", [feeAcc.id])).rows[0];
+check("second payment clears due (paid=7000, due=0)", Number(accAfter2?.paid_amount) === 7000 && Number(accAfter2?.due_amount) === 0);
+
+check("student A sees own fee account", (await as(A, "select id from public.student_fee_accounts")).rows.length === 1);
+check("student A sees own fee receipts", (await as(A, "select id from public.fee_receipts")).rows.length === 2);
+check("student B cannot see student A fee accounts", (await as(S, "select id from public.student_fee_accounts")).rows.length === 0);
+check("student B cannot see student A fee receipts", (await as(S, "select id from public.fee_receipts")).rows.length === 0);
+await expectError("student cannot create a fee account", () => as(A, "insert into public.student_fee_accounts (user_id, course_title, standard_fee, agreed_fee) values ($1, 'Hack', 100, 0)", [aId]));
+await expectError("student cannot insert a fake receipt", () => as(A, "insert into public.fee_receipts (fee_account_id, user_id, amount, method) values ($1, $2, 1000, 'cash')", [feeAcc.id, aId]));
+check("student cannot modify own fee account", (await as(A, "update public.student_fee_accounts set agreed_fee=0 returning id")).rows.length === 0);
+check("student cannot delete own receipt", (await as(A, "delete from public.fee_receipts returning id")).rows.length === 0);
+
 console.log("\nmisc");
 const before = (await db.query("select updated_at from public.courses where id=$1", [course])).rows[0].updated_at;
 await new Promise((r) => setTimeout(r, 20));

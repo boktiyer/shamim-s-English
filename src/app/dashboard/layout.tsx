@@ -12,7 +12,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <div className="bg-muted/30">
       <Container className="grid gap-6 py-6 sm:py-8 lg:grid-cols-[220px_1fr] lg:gap-10 lg:py-10">
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside className="lg:sticky lg:top-24 lg:self-start print:hidden">
           <p className="mb-3 hidden px-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase lg:block">
             Student Dashboard
           </p>

@@ -24,7 +24,7 @@ export async function SiteFooter() {
   ].filter((item) => item.label);
 
   return (
-    <footer id="contact" className="scroll-mt-16 border-t bg-muted/40">
+    <footer id="contact" className="scroll-mt-16 border-t bg-muted/40 print:hidden">
       <Container className="grid grid-cols-2 gap-x-6 gap-y-10 py-14 lg:grid-cols-12">
         {/* Brand */}
         <div className="col-span-2 lg:col-span-4">
