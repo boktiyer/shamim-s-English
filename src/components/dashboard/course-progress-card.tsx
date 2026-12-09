@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CirclePlay, Trophy } from "lucide-react";
 import type { ActiveCourse } from "@/lib/dashboard/data";
+import { defaultCourseImage } from "@/data/courses";
 import { buttonClass } from "@/lib/button-class";
 import { categoryLabels, ProgressBar } from "./ui";
 import { cn } from "@/lib/utils";
@@ -16,15 +17,23 @@ const tones: Record<string, string> = {
 export function CourseProgressCard({ item }: { item: ActiveCourse }) {
   const { course, progress } = item;
   const done = progress.total > 0 && !progress.nextLessonId;
+  const cover = course.thumbnail_url || defaultCourseImage(course.slug, course.title);
 
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border bg-card">
       <Link
         href={`/dashboard/courses/${course.id}`}
-        className={cn("relative block aspect-[5/2] bg-linear-to-br", tones[course.category])}
+        className={cn("relative block bg-linear-to-br", cover ? "aspect-video" : "aspect-[5/2]", tones[course.category])}
       >
-        {course.thumbnail_url ? (
-          <Image src={course.thumbnail_url} alt="" fill sizes="(min-width: 1024px) 400px, 100vw" className="object-cover" />
+        {cover ? (
+          <Image
+            src={cover}
+            unoptimized={cover.startsWith("http")}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 400px, 100vw"
+            className="object-cover"
+          />
         ) : (
           <span className="absolute bottom-3 left-4 text-xs font-medium tracking-wide text-white/85 uppercase">
             {categoryLabels[course.category]}

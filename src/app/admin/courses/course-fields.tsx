@@ -31,7 +31,7 @@ export function CourseFields({ course }: { course?: AdminCourse }) {
         <TextInput name="slug" defaultValue={course?.slug ?? ""} placeholder="made from the title" />
       </Field>
       <Field label="Thumbnail image URL (optional)" className="sm:col-span-2">
-        <TextInput name="thumbnail_url" type="url" defaultValue={course?.thumbnail_url ?? ""} placeholder="https://…" />
+        <TextInput name="thumbnail_url" type="text" defaultValue={course?.thumbnail_url ?? ""} placeholder="https://… or /images/courses/…" />
       </Field>
       <Field label="Description" className="sm:col-span-2">
         <TextArea name="description" defaultValue={course?.description ?? ""} />

@@ -33,6 +33,7 @@ export function coursesJsonLd(courses: Course[]) {
       name: c.title,
       description: `${c.title} by ${siteConfig.teacherName} at ${siteConfig.name}, Chawkbazar, Chattogram.`,
       url: `${siteConfig.url}${c.href ?? "/#courses"}`,
+      ...(c.image ? { image: c.image.startsWith("http") ? c.image : `${siteConfig.url}${c.image}` } : {}),
       inLanguage: ["bn", "en"],
       provider: { "@type": "EducationalOrganization", name: siteConfig.name, sameAs: siteConfig.url },
       offers: {

@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CircleCheck, Clock, CreditCard, ShieldCheck, Smartphone } from "lucide-react";
 import { getActivePaymentMethods } from "@/config/payments";
+import { defaultCourseImage } from "@/data/courses";
 import { CopyButton } from "@/components/shared/copy-button";
 import { getPublishedCourseBySlug } from "@/lib/catalog";
 import { getCurrentUser } from "@/lib/auth/dal";
@@ -60,12 +62,25 @@ async function Enroll({ params, searchParams }: Pick<PageProps<"/enroll/[slug]">
   const user = await getCurrentUser();
   const notice = paymentMessages[String(query.payment ?? "")];
   const discount = course.original_price ? Math.round((1 - course.price / course.original_price) * 100) : 0;
+  const cover = course.thumbnail_url || defaultCourseImage(course.slug, course.title);
 
   return (
     <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-5">
       {/* Course summary */}
       <aside className="lg:col-span-2">
         <Panel>
+          {cover && (
+            <div className="relative mb-5 aspect-video overflow-hidden rounded-xl bg-muted ring-1 ring-black/5">
+              <Image
+                src={cover}
+                unoptimized={cover.startsWith("http")}
+                alt={`${course.title} course poster`}
+                fill
+                sizes="(min-width: 1024px) 384px, 100vw"
+                className="object-cover"
+              />
+            </div>
+          )}
           <p className="text-sm font-semibold text-primary">{categoryLabels[course.category]}</p>
           <h1 className="mt-1 text-h2">{course.title}</h1>
           {course.subtitle && <p className="mt-2 text-muted-foreground">{course.subtitle}</p>}

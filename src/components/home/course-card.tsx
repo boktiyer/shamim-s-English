@@ -25,8 +25,7 @@ export function CourseCard({ course }: { course: Course }) {
       {/* Thumbnail */}
       <div
         className={cn(
-          "relative overflow-hidden bg-linear-to-br",
-          course.image ? "aspect-square" : "aspect-video",
+          "relative aspect-video overflow-hidden bg-linear-to-br",
           thumbnailTones[course.category]
         )}
       >
@@ -37,7 +36,7 @@ export function CourseCard({ course }: { course: Course }) {
             alt={`${course.title} course poster`}
             fill
             sizes="(min-width: 1280px) 384px, (min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw"
-            className="object-cover"
+            className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         ) : (
           <div className="flex h-full flex-col justify-end p-5 text-white">
@@ -51,7 +50,7 @@ export function CourseCard({ course }: { course: Course }) {
             </p>
           </div>
         )}
-        {course.tag && (
+        {course.tag && !course.image && (
           <Badge
             className={cn(
               "absolute top-3 left-3 h-6 px-2.5",
@@ -71,7 +70,24 @@ export function CourseCard({ course }: { course: Course }) {
       {/* Body */}
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-2">
-          <Badge variant="secondary">{category.title}</Badge>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge variant="secondary">{category.title}</Badge>
+            {course.image && course.tag && (
+              <Badge
+                className={cn(
+                  "h-5 px-2 text-xs",
+                  course.tag === "Live"
+                    ? "bg-red-500 text-white"
+                    : "bg-highlight text-highlight-foreground"
+                )}
+              >
+                {course.tag === "Live" && (
+                  <span className="size-1.5 animate-pulse rounded-full bg-white" aria-hidden />
+                )}
+                {course.tag}
+              </Badge>
+            )}
+          </div>
           {course.rating ? (
             <span className="flex items-center gap-1 text-sm font-medium">
               <Star className="size-4 fill-highlight text-highlight" aria-hidden />

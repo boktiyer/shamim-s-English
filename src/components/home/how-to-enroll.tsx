@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSiteConfig } from "@/lib/site-settings";
 import { Section } from "@/components/layout/section";
+import { CopyButton } from "@/components/shared/copy-button";
 import { Reveal } from "@/components/shared/scroll-reveal";
 import { buttonClass } from "@/lib/button-class";
 
@@ -61,6 +62,9 @@ export async function HowToEnroll() {
                   <span className="text-sm text-muted-foreground">
                     {m.accountType} · {m.instruction}
                   </span>
+                  <div className="ml-auto">
+                    <CopyButton value={m.number} label="Copy" />
+                  </div>
                 </li>
               ))}
             </ul>

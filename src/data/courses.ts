@@ -72,8 +72,8 @@ export const courses: Course[] = [
     rating: 4.9,
     price: 8000,
     originalPrice: 10000,
-    // Add the poster as public/images/courses/hsc-2028-regular-batch.jpg, then uncomment:
-    // image: "/images/courses/hsc-2028-regular-batch.jpg",
+    // Add the poster as public/images/courses/hsc-2028-regular-batch.webp
+    image: "/images/courses/hsc-2028-regular-batch.webp",
     tag: "Bestseller",
   },
   {
@@ -86,6 +86,7 @@ export const courses: Course[] = [
     rating: 4.9,
     price: 8000,
     originalPrice: 10000,
+    image: "/images/courses/hsc-2027-regular-batch.webp",
     tag: "Bestseller",
   },
   {
@@ -98,6 +99,7 @@ export const courses: Course[] = [
     rating: 4.9,
     price: 4000,
     originalPrice: 5000,
+    image: "/images/courses/hsc2-full-revision.webp",
     tag: "Live",
   },
   {
@@ -110,9 +112,24 @@ export const courses: Course[] = [
     rating: 4.9,
     price: 5500,
     originalPrice: 7000,
+    image: "/images/courses/admission-varsity-english.webp",
     tag: "Bestseller",
   },
 ];
+
+/** Maps a course slug or title to its built-in cover art when no custom thumbnail_url is set. */
+export function defaultCourseImage(slug: string, title = ""): string | undefined {
+  const exact = courses.find((c) => c.id === slug)?.image;
+  if (exact) return exact;
+  const text = `${slug} ${title}`.toLowerCase();
+  if (text.includes("2028")) return "/images/courses/hsc-2028-regular-batch.webp";
+  if (text.includes("2027")) return "/images/courses/hsc-2027-regular-batch.webp";
+  if (text.includes("revision") || text.includes("final")) return "/images/courses/hsc2-full-revision.webp";
+  if (text.includes("admission") || text.includes("medical") || text.includes("varsity")) {
+    return "/images/courses/admission-varsity-english.webp";
+  }
+  return undefined;
+}
 
 /** Turns a published database course into the shape the course cards use. */
 export function catalogToCourse(c: CatalogCourse): Course {
@@ -123,7 +140,7 @@ export function catalogToCourse(c: CatalogCourse): Course {
     durationWeeks: c.duration_weeks ?? undefined,
     price: Number(c.price),
     originalPrice: c.original_price ? Number(c.original_price) : undefined,
-    image: c.thumbnail_url ?? undefined,
+    image: c.thumbnail_url || defaultCourseImage(c.slug, c.title),
     tag: c.is_featured ? "Bestseller" : undefined,
     href: `/enroll/${c.slug}`,
   };
