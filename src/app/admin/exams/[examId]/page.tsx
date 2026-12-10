@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowDown, ArrowLeft, ArrowUp, ListPlus, Settings2, Upload } from "lucide-react";
 import { requireAdmin } from "@/lib/auth/dal";
+import { siteConfig } from "@/lib/site-config";
 import { createClient } from "@/lib/supabase/server";
 import { batchOptions, getAdminBatches } from "@/lib/admin/accounts-data";
 import { getAdminExam, toDhakaInput } from "@/lib/admin/exams-data";
@@ -11,6 +12,7 @@ import { deleteExam, deleteQuestion, duplicateExam, moveQuestion, publishExam } 
 import { DashboardSkeleton, PageHeader, Panel } from "@/components/dashboard/ui";
 import { StatusPill } from "@/components/admin/ui";
 import { ActionButton } from "@/components/admin/forms";
+import { CopyUrlButton } from "@/components/admin/shared-exam-forms";
 import { ExamForm, QuestionForm } from "@/components/admin/exam-forms";
 import { QuestionImport } from "@/components/admin/question-import";
 import { FormAlert } from "@/components/auth/form-parts";
@@ -63,6 +65,7 @@ async function EditExam({ params, searchParams }: Pick<PageProps<"/admin/exams/[
         action={
           <div className="flex flex-wrap gap-2">
             <StatusPill status={exam.status} />
+            <CopyUrlButton url={`${siteConfig.url}/batch-exam?exam=${exam.id}`} label="Copy Exam Link" />
             <Link href={`/admin/results/${exam.id}`} className={buttonClass({ variant: "outline", className: "h-10 px-3" })}>Results</Link>
             <ActionButton action={duplicateExam} fields={{ id: exam.id }} label="Duplicate" />
           </div>

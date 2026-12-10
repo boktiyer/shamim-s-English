@@ -159,7 +159,7 @@ export async function getExamResults(examId: string, batch?: string): Promise<Re
       return {
         attemptId: a.id,
         profileId: a.profile_id,
-        studentId: isGuest ? (a.guest_roll ? `Roll ${a.guest_roll}` : "Guest") : a.profile?.student_id ?? "—",
+        studentId: isGuest ? (a.guest_roll || "Guest") : a.profile?.student_id ?? "—",
         name: isGuest ? a.guest_name ?? "Guest Student" : a.profile?.full_name ?? "—",
         batchId: isGuest ? a.guest?.batch_id ?? null : a.profile?.batch_id ?? null,
         batchName: isGuest ? a.guest?.batch?.name ?? "Shared Batch" : a.profile?.batch?.name ?? "—",

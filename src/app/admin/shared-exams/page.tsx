@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertCircle, ClipboardList, Download, KeyRound, Users } from "lucide-react";
+import { AlertCircle, Award, ClipboardList, Download, KeyRound, TrendingDown } from "lucide-react";
 import { requireAdmin } from "@/lib/auth/dal";
 import { siteConfig } from "@/lib/site-config";
 import { batchOptions, getAdminBatches } from "@/lib/admin/accounts-data";
@@ -40,8 +40,8 @@ const attemptColumns: Column<GuestAttemptRow>[] = [
     cell: (a) => (
       <Link href={`/admin/results/attempt/${a.attemptId}`} className="hover:underline">
         <span className="font-medium">{a.studentName}</span>
-        <span className="block font-mono text-xs text-muted-foreground">
-          {a.studentRoll !== "—" ? `Roll: ${a.studentRoll}` : "No roll"}
+        <span className="block text-xs text-muted-foreground">
+          {a.studentRoll !== "—" ? a.studentRoll : "No college/roll"}
           {a.attemptNo > 1 ? ` · Attempt #${a.attemptNo}` : ""}
         </span>
       </Link>
@@ -107,16 +107,31 @@ async function SharedExamsContent({ searchParams }: { searchParams: SearchParams
   const sp = await searchParams;
   const filterAccessId = typeof sp.access === "string" && sp.access ? sp.access : undefined;
   const filterExamId = typeof sp.exam === "string" && sp.exam ? sp.exam : undefined;
+  const rawSort = typeof sp.sort === "string" ? sp.sort : "highest";
+  const sortMode = rawSort === "lowest" || rawSort === "newest" ? rawSort : "highest";
 
-  const [{ items, missingTable }, { attempts }, batches, exams] = await Promise.all([
+  const [{ items, missingTable }, { attempts: rawAttempts }, batches, exams] = await Promise.all([
     getSharedExamAccessList(),
     getSharedExamAttempts({ accessId: filterAccessId, examId: filterExamId }),
     getAdminBatches(),
     getAdminExams(),
   ]);
 
+  const submittedScores = rawAttempts
+    .filter((a) => a.status !== "in_progress" && a.score !== null)
+    .map((a) => a.score as number);
+  const highestScore = submittedScores.length ? Math.max(...submittedScores) : null;
+  const lowestScore = submittedScores.length ? Math.min(...submittedScores) : null;
+
+  const attempts = [...rawAttempts].sort((a, b) => {
+    if (sortMode === "newest") return Date.parse(b.startedAt) - Date.parse(a.startedAt);
+    const sa = a.score ?? (sortMode === "highest" ? -Infinity : Infinity);
+    const sb = b.score ?? (sortMode === "highest" ? -Infinity : Infinity);
+    return sortMode === "highest" ? sb - sa : sa - sb;
+  });
+
   const activeCount = items.filter((i) => i.is_enabled && !i.isExpired).length;
-  const submittedCount = attempts.filter((a) => a.status !== "in_progress").length;
+  const submittedCount = submittedScores.length;
   const shareUrl = `${siteConfig.url}/batch-exam`;
 
   const batchOpts = batchOptions(batches);
@@ -161,10 +176,11 @@ async function SharedExamsContent({ searchParams }: { searchParams: SearchParams
       </div>
 
       {/* KPIs */}
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard icon={KeyRound} label="Active shared logins" value={activeCount} tone={activeCount ? "success" : "primary"} />
-        <KpiCard icon={Users} label="Guest exam attempts" value={attempts.length} />
-        <KpiCard icon={ClipboardList} label="Submitted results" value={submittedCount} tone="success" />
+        <KpiCard icon={ClipboardList} label="Submitted results" value={submittedCount} />
+        <KpiCard icon={Award} label="Highest score" value={highestScore !== null ? highestScore : "—"} tone="success" />
+        <KpiCard icon={TrendingDown} label="Lowest score" value={lowestScore !== null ? lowestScore : "—"} tone={lowestScore !== null ? "warning" : "primary"} />
       </div>
 
       {/* Create form */}
@@ -275,6 +291,16 @@ async function SharedExamsContent({ searchParams }: { searchParams: SearchParams
             {exams.map((e) => (
               <option key={e.id} value={e.id}>{e.title}</option>
             ))}
+          </select>
+          <select
+            name="sort"
+            defaultValue={sortMode}
+            aria-label="Sort attempts"
+            className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+          >
+            <option value="highest">Highest score first</option>
+            <option value="lowest">Lowest score first</option>
+            <option value="newest">Newest attempts</option>
           </select>
           <button type="submit" className={buttonClass({ variant: "outline", size: "sm", className: "h-10 px-4" })}>
             Filter

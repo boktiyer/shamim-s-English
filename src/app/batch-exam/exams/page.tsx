@@ -6,6 +6,7 @@ import { CalendarClock, ClipboardList, Clock, FileCheck2 } from "lucide-react";
 import { getActiveGuestSession, getGuestExams } from "@/lib/shared-exam";
 import { buttonClass } from "@/lib/button-class";
 import { Container } from "@/components/layout/container";
+import { cn } from "@/lib/utils";
 import { GuestSignOutButton, GuestStartExamButton } from "@/components/exam/guest-exam-forms";
 import { DashboardSkeleton, EmptyState, PageHeader, Panel } from "@/components/dashboard/ui";
 
@@ -20,26 +21,33 @@ const dtFmt = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Dhaka",
 });
 
-export default function GuestExamsPage() {
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+export default function GuestExamsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Container className="max-w-4xl py-8 sm:py-12">
       <Suspense fallback={<DashboardSkeleton />}>
-        <GuestExamsLobby />
+        <GuestExamsLobby searchParams={searchParams} />
       </Suspense>
     </Container>
   );
 }
 
-async function GuestExamsLobby() {
-  const session = await getActiveGuestSession();
+async function GuestExamsLobby({ searchParams }: { searchParams: SearchParams }) {
+  const [session, params] = await Promise.all([getActiveGuestSession(), searchParams]);
   if (!session) redirect("/batch-exam?error=session");
 
-  const exams = await getGuestExams(session);
+  const rawTarget = typeof params.exam === "string" ? params.exam : "";
+  const targetExamId = /^[0-9a-f-]{36}$/i.test(rawTarget) ? rawTarget : undefined;
+  const rawExams = await getGuestExams(session);
+  const exams = targetExamId
+    ? [...rawExams].sort((a, b) => (a.id === targetExamId ? -1 : b.id === targetExamId ? 1 : 0))
+    : rawExams;
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`${session.studentName}${session.studentRoll ? ` (Roll: ${session.studentRoll})` : ""}`}
+        title={`${session.studentName}${session.studentRoll ? ` (${session.studentRoll})` : ""}`}
         description={`${session.accessLabel}${session.batchName ? ` · ${session.batchName}` : ""}`}
         action={<GuestSignOutButton label="Exit Exam Hall" />}
       />
@@ -55,13 +63,25 @@ async function GuestExamsLobby() {
       ) : (
         <ul className="space-y-4">
           {exams.map((e) => {
+            const isTarget = e.id === targetExamId;
             const canStart = (e.inProgressId || (e.state === "live" && e.attemptsLeft > 0)) && e.questionCount > 0;
             return (
-              <li key={e.id} className="rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
+              <li
+                key={e.id}
+                className={cn(
+                  "rounded-2xl border bg-card p-5 shadow-xs sm:p-6",
+                  isTarget && "border-primary ring-2 ring-primary/20"
+                )}
+              >
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                   <div className="min-w-0 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="text-h3">{e.title}</h2>
+                      {isTarget && (
+                        <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground">
+                          Selected Exam
+                        </span>
+                      )}
                       <span
                         className={
                           e.state === "live"

@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   const csv = toCsv([
     [
       "student_name",
-      "student_roll",
+      "college_or_roll",
       "shared_login",
       "batch",
       "exam",

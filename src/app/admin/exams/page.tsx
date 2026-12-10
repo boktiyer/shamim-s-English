@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ClipboardList, Plus } from "lucide-react";
 import { requireAdmin } from "@/lib/auth/dal";
+import { siteConfig } from "@/lib/site-config";
 import { batchOptions, getAdminBatches } from "@/lib/admin/accounts-data";
 import { getAdminExams, type AdminExam } from "@/lib/admin/exams-data";
 import { deleteExam, duplicateExam } from "./actions";
@@ -10,6 +11,7 @@ import { FormAlert } from "@/components/auth/form-parts";
 import { DashboardSkeleton, EmptyState, PageHeader, Panel } from "@/components/dashboard/ui";
 import { FilterBar, ResponsiveTable, StatusPill, strParam, type Column } from "@/components/admin/ui";
 import { ActionButton } from "@/components/admin/forms";
+import { CopyUrlButton } from "@/components/admin/shared-exam-forms";
 import { buttonClass } from "@/lib/button-class";
 
 export const metadata: Metadata = { title: "Exams" };
@@ -47,6 +49,7 @@ function actions(e: AdminExam) {
   return (
     <>
       <Link href={`/admin/exams/${e.id}`} className={buttonClass({ variant: "outline", className: "h-10 px-3" })}>Edit</Link>
+      <CopyUrlButton url={`${siteConfig.url}/batch-exam?exam=${e.id}`} label="Copy Link" />
       <Link href={`/admin/results/${e.id}`} className={buttonClass({ variant: "outline", className: "h-10 px-3" })}>Results</Link>
       <ActionButton action={duplicateExam} fields={{ id: e.id }} label="Duplicate" />
       <ActionButton

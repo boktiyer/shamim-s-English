@@ -38,7 +38,7 @@ async function AttemptReview({ params }: Pick<PageProps<"/admin/results/attempt/
     profile: { full_name: string; student_id: string } | null;
   } | null;
   const displayName = row?.profile?.full_name ?? row?.guest_name ?? "Student";
-  const displayId = row?.profile?.student_id ?? (row?.guest_roll ? `Roll ${row.guest_roll}` : "Guest");
+  const displayId = row?.profile?.student_id ?? (row?.guest_roll || "Guest");
 
   return (
     <div className="space-y-6">

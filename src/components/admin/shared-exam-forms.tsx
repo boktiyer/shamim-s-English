@@ -17,7 +17,7 @@ const err = (s: FormState, k: string) =>
   s.fieldErrors?.[k]?.[0] ? <span className="text-xs text-destructive">{s.fieldErrors[k]![0]}</span> : null;
 
 /** Copy-to-clipboard button for the /batch-exam login URL. */
-export function CopyUrlButton({ url }: { url: string }) {
+export function CopyUrlButton({ url, label = "Copy Login Link" }: { url: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <Button
@@ -29,10 +29,10 @@ export function CopyUrlButton({ url }: { url: string }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 1800);
       }}
-      className="h-9 gap-1.5 px-3"
+      className="h-10 gap-1.5 px-3"
     >
       {copied ? <Check className="size-4 text-success" aria-hidden /> : <Copy className="size-4" aria-hidden />}
-      {copied ? "Copied!" : "Copy Login Link"}
+      {copied ? "Copied!" : label}
     </Button>
   );
 }

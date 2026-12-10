@@ -13,7 +13,9 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default function IdentifyGuestPage() {
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+export default function IdentifyGuestPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Container className="flex min-h-[75vh] items-center justify-center py-10">
       <div className="w-full max-w-md space-y-5">
@@ -23,12 +25,12 @@ export default function IdentifyGuestPage() {
           </span>
           <h1 className="text-h2">Who is taking this exam?</h1>
           <p className="mt-1.5 text-sm text-muted-foreground" lang="bn">
-            তোমার নাম ও রোল দিয়ে ইউনিক সেশন শুরু করো।
+            তোমার নাম ও কলেজের নাম দিয়ে ইউনিক সেশন শুরু করো।
           </p>
         </div>
 
         <Suspense fallback={<DashboardSkeleton />}>
-          <IdentifyContent />
+          <IdentifyContent searchParams={searchParams} />
         </Suspense>
 
         <p className="text-center">
@@ -41,16 +43,19 @@ export default function IdentifyGuestPage() {
   );
 }
 
-async function IdentifyContent() {
-  const step = await readStepCookie();
+async function IdentifyContent({ searchParams }: { searchParams: SearchParams }) {
+  const [step, params] = await Promise.all([readStepCookie(), searchParams]);
   if (!step) redirect("/batch-exam?error=expired");
 
   const access = await getStepAccessInfo(step.accessId);
   if (!access) redirect("/batch-exam?error=session");
 
+  const rawExam = typeof params.exam === "string" ? params.exam : "";
+  const examId = /^[0-9a-f-]{36}$/i.test(rawExam) ? rawExam : undefined;
+
   return (
     <Panel>
-      <GuestIdentifyForm accessLabel={access.label} />
+      <GuestIdentifyForm accessLabel={access.label} examId={examId} />
     </Panel>
   );
 }

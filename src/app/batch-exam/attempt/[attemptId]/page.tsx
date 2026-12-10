@@ -48,7 +48,7 @@ async function GuestAttempt({ params }: Props) {
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 border-b px-1 py-2 text-xs text-muted-foreground">
         <span>
           Examinee: <strong className="text-foreground">{session.studentName}</strong>
-          {session.studentRoll && <> · Roll: <strong className="font-mono text-foreground">{session.studentRoll}</strong></>}
+          {session.studentRoll && <> · <strong className="text-foreground">{session.studentRoll}</strong></>}
         </span>
         <span>{session.accessLabel}</span>
       </div>

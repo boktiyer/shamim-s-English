@@ -49,12 +49,21 @@ const loginSchema = z.object({
 
 const identifySchema = z.object({
   studentName: z.string().trim().min(2, "Enter your full name").max(120),
-  studentRoll: z
-    .string()
-    .trim()
-    .max(40, "Roll number is too long")
-    .transform((v) => v || null),
+  studentCollege: z.string().trim().max(40, "College name is too long").optional(),
+  studentRoll: z.string().trim().max(20, "Roll number is too long").optional(),
 });
+
+function formatCollegeOrRoll(college?: string, roll?: string): string | null {
+  const c = college?.trim() || "";
+  const r = roll?.trim() || "";
+  if (!c && !r) return null;
+  if (c && r) {
+    const suffix = ` (${r})`;
+    return (c.slice(0, Math.max(0, 40 - suffix.length)).trim() + suffix).slice(0, 40);
+  }
+  if (c) return c.slice(0, 40);
+  return `Roll ${r}`.slice(0, 40);
+}
 
 const answersSchema = z
   .array(z.object({ q: z.uuid(), o: z.enum(["A", "B", "C", "D"]).nullable(), m: z.boolean() }))
@@ -110,7 +119,9 @@ export async function verifySharedCredentials(_p: GuestAuthState, fd: FormData):
 
   clearLoginFailures(rlKey);
   await setStepCookie(access.id);
-  redirect("/batch-exam/identify");
+  const rawExam = String(fd.get("examId") ?? "").trim();
+  const examId = uuid.safeParse(rawExam).success ? rawExam : "";
+  redirect(examId ? `/batch-exam/identify?exam=${examId}` : "/batch-exam/identify");
 }
 
 export async function createGuestIdentity(_p: GuestAuthState, fd: FormData): Promise<GuestAuthState> {
@@ -121,6 +132,7 @@ export async function createGuestIdentity(_p: GuestAuthState, fd: FormData): Pro
 
   const parsed = identifySchema.safeParse({
     studentName: String(fd.get("studentName") ?? ""),
+    studentCollege: String(fd.get("studentCollege") ?? ""),
     studentRoll: String(fd.get("studentRoll") ?? ""),
   });
   if (!parsed.success) {
@@ -144,12 +156,13 @@ export async function createGuestIdentity(_p: GuestAuthState, fd: FormData): Pro
   const rawToken = generateSessionToken();
   const tokenHash = hashSessionToken(rawToken);
   const expiresAt = new Date(Date.now() + 12 * 3600 * 1000).toISOString();
+  const info = formatCollegeOrRoll(parsed.data.studentCollege, parsed.data.studentRoll);
 
   const { error: insErr } = await admin.from("guest_exam_sessions").insert({
     access_id: access.id,
     token_hash: tokenHash,
     student_name: parsed.data.studentName,
-    student_roll: parsed.data.studentRoll,
+    student_roll: info,
     batch_id: access.batch_id,
     expires_at: expiresAt,
   });
@@ -161,7 +174,9 @@ export async function createGuestIdentity(_p: GuestAuthState, fd: FormData): Pro
 
   await clearStepCookie();
   await setGuestSessionCookie(rawToken);
-  redirect("/batch-exam/exams");
+  const rawExam = String(fd.get("examId") ?? "").trim();
+  const examId = uuid.safeParse(rawExam).success ? rawExam : "";
+  redirect(examId ? `/batch-exam/exams?exam=${examId}` : "/batch-exam/exams");
 }
 
 export async function signOutGuest(): Promise<void> {

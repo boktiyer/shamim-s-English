@@ -19,12 +19,19 @@ function FieldErr({ state, name }: { state: GuestAuthState; name: string }) {
   return msg ? <p className="text-xs text-destructive">{msg}</p> : null;
 }
 
-export function SharedLoginForm({ notice }: { notice?: { type: "error" | "info"; text: string } }) {
+export function SharedLoginForm({
+  notice,
+  examId,
+}: {
+  notice?: { type: "error" | "info"; text: string };
+  examId?: string;
+}) {
   const [state, action, pending] = useActionState(verifySharedCredentials, {});
   const [show, setShow] = useState(false);
 
   return (
     <form action={action} className="space-y-4">
+      {examId && <input type="hidden" name="examId" value={examId} />}
       {notice && <FormAlert type={notice.type}>{notice.text}</FormAlert>}
       {state.error && <FormAlert type="error">{state.error}</FormAlert>}
 
@@ -74,15 +81,16 @@ export function SharedLoginForm({ notice }: { notice?: { type: "error" | "info";
   );
 }
 
-export function GuestIdentifyForm({ accessLabel }: { accessLabel: string }) {
+export function GuestIdentifyForm({ accessLabel, examId }: { accessLabel: string; examId?: string }) {
   const [state, action, pending] = useActionState(createGuestIdentity, {});
 
   return (
     <form action={action} className="space-y-4">
+      {examId && <input type="hidden" name="examId" value={examId} />}
       <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
         <p className="font-semibold text-primary">{accessLabel}</p>
         <p className="mt-0.5 text-xs text-muted-foreground" lang="bn">
-          তোমার নিজের নাম (এবং চাইলে রোল নম্বর) লিখো যাতে রেজাল্ট আলাদাভাবে সেভ থাকে।
+          তোমার নিজের নাম ও কলেজের নাম (এবং চাইলে রোল) লিখো যাতে রেজাল্ট ও র‍্যাংক আলাদাভাবে সেভ থাকে।
         </p>
       </div>
 
@@ -102,11 +110,24 @@ export function GuestIdentifyForm({ accessLabel }: { accessLabel: string }) {
       </div>
 
       <div className="space-y-1.5">
+        <Label htmlFor="guest-college">College Name / কলেজের নাম (Optional)</Label>
+        <Input
+          id="guest-college"
+          name="studentCollege"
+          maxLength={40}
+          placeholder="e.g. Chittagong College"
+          className="h-11"
+        />
+        <FieldErr state={state} name="studentCollege" />
+      </div>
+
+      <div className="space-y-1.5">
         <Label htmlFor="guest-roll">Roll Number / রোল নম্বর (Optional)</Label>
         <Input
           id="guest-roll"
           name="studentRoll"
-          placeholder="e.g. 104 (optional)"
+          maxLength={20}
+          placeholder="e.g. 104"
           className="h-11"
         />
         <FieldErr state={state} name="studentRoll" />

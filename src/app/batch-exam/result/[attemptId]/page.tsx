@@ -92,7 +92,7 @@ async function GuestResultView({ params }: Props) {
       <div className="rounded-3xl bg-brand-gradient p-6 text-primary-foreground sm:p-8">
         <p className="text-sm opacity-85">
           {r.title} · {r.student_name ?? session.studentName}
-          {(r.student_roll ?? session.studentRoll) && ` (Roll: ${r.student_roll ?? session.studentRoll})`}
+          {(r.student_roll ?? session.studentRoll) && ` (${r.student_roll ?? session.studentRoll})`}
         </p>
         <p className="mt-2 font-heading text-5xl font-bold tabular-nums">
           {score}

@@ -53,6 +53,9 @@ async function BatchExamLoginContent({ searchParams }: { searchParams: SearchPar
   const [params, session] = await Promise.all([searchParams, getActiveGuestSession()]);
   const errKey = String(params.error ?? "");
   const notice = notices[errKey];
+  const rawExam = typeof params.exam === "string" ? params.exam : "";
+  const examId = /^[0-9a-f-]{36}$/i.test(rawExam) ? rawExam : undefined;
+  const continueHref = examId ? `/batch-exam/exams?exam=${examId}` : "/batch-exam/exams";
 
   return (
     <div className="space-y-4">
@@ -61,11 +64,11 @@ async function BatchExamLoginContent({ searchParams }: { searchParams: SearchPar
           <p className="text-xs font-semibold tracking-wide text-primary uppercase">Active Exam Session</p>
           <p className="mt-1 font-semibold">
             {session.studentName}
-            {session.studentRoll && <span className="ml-2 font-mono text-xs text-muted-foreground">Roll: {session.studentRoll}</span>}
+            {session.studentRoll && <span className="ml-2 text-xs text-muted-foreground">({session.studentRoll})</span>}
           </p>
           <p className="text-xs text-muted-foreground">{session.accessLabel}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Link href="/batch-exam/exams" className={buttonClass({ size: "sm", className: "h-10 gap-1.5 px-4" })}>
+            <Link href={continueHref} className={buttonClass({ size: "sm", className: "h-10 gap-1.5 px-4" })}>
               Continue to Exams
               <ArrowRight className="size-4" aria-hidden />
             </Link>
@@ -75,7 +78,7 @@ async function BatchExamLoginContent({ searchParams }: { searchParams: SearchPar
       )}
 
       <Panel>
-        <SharedLoginForm notice={notice} />
+        <SharedLoginForm notice={notice} examId={examId} />
       </Panel>
     </div>
   );
