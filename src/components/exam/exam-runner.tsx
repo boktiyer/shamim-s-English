@@ -37,7 +37,19 @@ function formatClock(ms: number) {
  * (debounced) and mirrored in localStorage, retried when offline, and
  * restored after a refresh.
  */
-export function ExamRunner({ paper }: { paper: Paper }) {
+export function ExamRunner({
+  paper,
+  onSave = saveAnswers,
+  onSubmit = submitExam,
+  resultBasePath = "/exam/result",
+  loginPath = "/login",
+}: {
+  paper: Paper;
+  onSave?: typeof saveAnswers;
+  onSubmit?: typeof submitExam;
+  resultBasePath?: string;
+  loginPath?: string;
+}) {
   const router = useRouter();
   const storageKey = `exam-answers:${paper.attempt_id}`;
   const [answers, setAnswers] = useState<Record<string, Answer>>(() =>
@@ -80,7 +92,7 @@ export function ExamRunner({ paper }: { paper: Paper }) {
     clearTimeout(debounceTimer.current);
     clearTimeout(retryTimer.current);
     try {
-      const res = await submitExam(paper.attempt_id, pendingItems()); // redirects to the result page on success
+      const res = await onSubmit(paper.attempt_id, pendingItems()); // redirects to the result page on success
       if (res?.error) {
         setSubmitError(res.error);
         finishing.current = false;
@@ -89,12 +101,12 @@ export function ExamRunner({ paper }: { paper: Paper }) {
     } catch {
       // Offline: the server auto-submits at the deadline; show the result page when back online.
       setSubmitError("You're offline. Your saved answers are safe. We'll open your result when the connection is back.");
-      const goToResult = () => router.push(`/exam/result/${paper.attempt_id}`);
+      const goToResult = () => router.push(`${resultBasePath}/${paper.attempt_id}`);
       window.addEventListener("online", goToResult, { once: true });
       finishing.current = false;
       setSubmitting(false);
     }
-  }, [paper.attempt_id, router]);
+  }, [onSubmit, paper.attempt_id, resultBasePath, router]);
 
   const flush = useCallback(async () => {
     if (inflight.current || finishing.current || dirty.current.size === 0) return;
@@ -103,15 +115,15 @@ export function ExamRunner({ paper }: { paper: Paper }) {
     inflight.current = true;
     setStatus("saving");
     try {
-      const res = await saveAnswers(paper.attempt_id, items);
+      const res = await onSave(paper.attempt_id, items);
       if (res.ok) {
         retryDelay.current = 2000;
         setStatus(dirty.current.size ? "saving" : "saved");
         persistLocal();
       } else if (res.reason === "time_over" || res.reason === "submitted") {
-        router.replace(`/exam/result/${paper.attempt_id}`);
-      } else if (["session", "suspended", "login"].includes(res.reason)) {
-        window.location.href = res.reason === "login" ? "/login" : `/auth/signout?reason=${res.reason}`;
+        router.replace(`${resultBasePath}/${paper.attempt_id}`);
+      } else if (["session", "suspended", "login", "access"].includes(res.reason)) {
+        window.location.href = res.reason === "login" || res.reason === "access" ? loginPath : `/auth/signout?reason=${res.reason}`;
       } else {
         items.forEach((i) => dirty.current.add(i.q));
         setStatus("error");
@@ -128,7 +140,7 @@ export function ExamRunner({ paper }: { paper: Paper }) {
         retryDelay.current = Math.min(retryDelay.current * 2, 15000);
       }
     }
-  }, [paper.attempt_id, persistLocal, router]);
+  }, [loginPath, onSave, paper.attempt_id, persistLocal, resultBasePath, router]);
 
   const update = (id: string, patch: Partial<Answer>) => {
     const next = { ...answersRef.current, [id]: { ...answersRef.current[id], ...patch } };

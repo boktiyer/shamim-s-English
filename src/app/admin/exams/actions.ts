@@ -129,6 +129,10 @@ export async function deleteExam(_p: FormState, fd: FormData): Promise<FormState
   const { error } = await supabase.from("exams").delete().eq("id", parsed.data.id);
   if (error) return { error: "Could not delete the exam." };
   updateTag("demo-exam");
+  if (fd.get("stay") === "1") {
+    refresh();
+    return { success: "Exam deleted." };
+  }
   redirect("/admin/exams?deleted=1");
 }
 

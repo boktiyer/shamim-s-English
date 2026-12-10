@@ -319,6 +319,78 @@ await expectError("student cannot insert a fake receipt", () => as(A, "insert in
 check("student cannot modify own fee account", (await as(A, "update public.student_fee_accounts set agreed_fee=0 returning id")).rows.length === 0);
 check("student cannot delete own receipt", (await as(A, "delete from public.fee_receipts returning id")).rows.length === 0);
 
+console.log("\nshared batch exam login & simultaneous guest attempts");
+const SERVICE = { role: "service_role" };
+const sharedBatch = (await db.query("select id from public.batches order by slug limit 1")).rows[0].id;
+const sharedExam = (
+  await as(
+    ADMIN,
+    "insert into public.exams (title, duration_minutes, marks_per_question, negative_marking, pass_mark, status, max_attempts) values ('Shared Batch Quiz', 15, 2, 0.5, 2, 'published', 3) returning id"
+  )
+).rows[0].id;
+const sq1 = (await as(ADMIN, "insert into public.questions (exam_id, question_text, option_a, option_b, option_c, option_d, correct_option, position) values ($1,'Q1','A1','B1','C1','D1','A',0) returning id", [sharedExam])).rows[0].id;
+const sq2 = (await as(ADMIN, "insert into public.questions (exam_id, question_text, option_a, option_b, option_c, option_d, correct_option, position) values ($1,'Q2','A2','B2','C2','D2','B',1) returning id", [sharedExam])).rows[0].id;
+
+const sharedAccess = (
+  await as(
+    ADMIN,
+    "insert into public.shared_exam_access (label, username, password_hash, is_enabled, batch_id, attempt_limit, created_by) values ('Friday Model Test', 'batch26', 'scrypt$salt$hash', true, $1, 1, $2) returning id",
+    [sharedBatch, adminId]
+  )
+).rows[0].id;
+await as(ADMIN, "insert into public.shared_exam_access_exams (access_id, exam_id) values ($1, $2)", [sharedAccess, sharedExam]);
+
+// Strict RLS: anon & student A cannot read/write shared tables or invoke guest_* RPCs
+check("anon cannot read shared_exam_access", (await as(anon, "select id from public.shared_exam_access")).rows.length === 0);
+check("student cannot read shared_exam_access", (await as(A, "select id from public.shared_exam_access")).rows.length === 0);
+await expectError("student cannot insert shared_exam_access", () => as(A, "insert into public.shared_exam_access (label, username, password_hash) values ('X','hack','h')"));
+check("student cannot read guest_exam_sessions", (await as(A, "select id from public.guest_exam_sessions")).rows.length === 0);
+await expectError("anon cannot call guest_start_attempt", () => as(anon, "select public.guest_start_attempt($1, $2)", [sharedAccess, sharedExam]));
+await expectError("student cannot call guest_start_attempt", () => as(A, "select public.guest_start_attempt($1, $2)", [sharedAccess, sharedExam]));
+
+// Create two simultaneous guest sessions sharing the same sharedAccess
+const g1 = (
+  await as(
+    SERVICE,
+    "insert into public.guest_exam_sessions (access_id, token_hash, student_name, student_roll, batch_id, expires_at) values ($1, 'tokhash1', 'Nusrat Jahan', '101', $2, now() + interval '4 hours') returning id",
+    [sharedAccess, sharedBatch]
+  )
+).rows[0].id;
+const g2 = (
+  await as(
+    SERVICE,
+    "insert into public.guest_exam_sessions (access_id, token_hash, student_name, student_roll, batch_id, expires_at) values ($1, 'tokhash2', 'Tanvir Ahmed', '102', $2, now() + interval '4 hours') returning id",
+    [sharedAccess, sharedBatch]
+  )
+).rows[0].id;
+
+const g1Attempt = (await as(SERVICE, "select public.guest_start_attempt($1, $2) as id", [g1, sharedExam])).rows[0].id;
+const g2Attempt = (await as(SERVICE, "select public.guest_start_attempt($1, $2) as id", [g2, sharedExam])).rows[0].id;
+check("two simultaneous guests get separate attempt IDs", Boolean(g1Attempt && g2Attempt && g1Attempt !== g2Attempt));
+
+// Cross-session isolation check
+await expectError("guest 1 cannot read guest 2 paper", () => as(SERVICE, "select public.guest_get_attempt_paper($1, $2)", [g1, g2Attempt]));
+await expectError("guest 1 cannot save to guest 2 attempt", () => as(SERVICE, "select public.guest_save_answers($1, $2, $3::jsonb)", [g1, g2Attempt, JSON.stringify([{ q: sq1, o: "A", m: false }])]));
+await expectError("guest 1 cannot submit guest 2 attempt", () => as(SERVICE, "select public.guest_submit_attempt($1, $2)", [g1, g2Attempt]));
+
+// Guest 1 answers both right (4 marks), Guest 2 answers 1 right 1 wrong (1.5 marks)
+await as(SERVICE, "select public.guest_save_answers($1, $2, $3::jsonb)", [g1, g1Attempt, JSON.stringify([{ q: sq1, o: "A", m: false }, { q: sq2, o: "B", m: false }])]);
+await as(SERVICE, "select public.guest_save_answers($1, $2, $3::jsonb)", [g2, g2Attempt, JSON.stringify([{ q: sq1, o: "A", m: false }, { q: sq2, o: "D", m: false }])]);
+const g1Res = (await as(SERVICE, "select public.guest_submit_attempt($1, $2) as r", [g1, g1Attempt])).rows[0].r;
+const g2Res = (await as(SERVICE, "select public.guest_submit_attempt($1, $2) as r", [g2, g2Attempt])).rows[0].r;
+check("guest results stay completely independent (scores 4 vs 1.5, ranks 1 & 2)", Number(g1Res.score) === 4 && Number(g2Res.score) === 1.5 && Number(g1Res.rank) === 1 && Number(g2Res.rank) === 2);
+
+// Attempt limit enforced (access.attempt_limit = 1 even though exam.max_attempts = 3)
+await expectError("guest attempt_limit=1 blocks 2nd attempt", () => as(SERVICE, "select public.guest_start_attempt($1, $2)", [g1, sharedExam]), /no attempts left/);
+
+// Admin can view both guest results via get_attempt_result
+const admView1 = (await as(ADMIN, "select public.get_attempt_result($1) as r", [g1Attempt])).rows[0].r;
+check("admin reads guest attempt via get_attempt_result", Number(admView1.score) === 4);
+
+// Disabling access blocks new guest attempts
+await as(ADMIN, "update public.shared_exam_access set is_enabled=false where id=$1", [sharedAccess]);
+await expectError("disabled access blocks starting exam", () => as(SERVICE, "select public.guest_start_attempt($1, $2)", [g2, sharedExam]), /disabled/);
+
 console.log("\nmisc");
 const before = (await db.query("select updated_at from public.courses where id=$1", [course])).rows[0].updated_at;
 await new Promise((r) => setTimeout(r, 20));

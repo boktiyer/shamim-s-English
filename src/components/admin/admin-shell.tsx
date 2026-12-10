@@ -4,7 +4,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BadgeCheck, Bell, BookOpen, ClipboardList, FileSpreadsheet, GraduationCap, Layers, LayoutDashboard,
+  BadgeCheck, Bell, BookOpen, ClipboardList, FileSpreadsheet, GraduationCap, KeyRound, Layers, LayoutDashboard,
   Library, Menu, Package, Receipt, Settings, UserPlus, Users,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -25,6 +25,7 @@ export const adminNavGroups = [
     title: "Exams",
     items: [
       { title: "Exams", href: "/admin/exams", icon: ClipboardList },
+      { title: "Shared Exam Access", href: "/admin/shared-exams", icon: KeyRound },
       { title: "Results", href: "/admin/results", icon: FileSpreadsheet },
     ],
   },

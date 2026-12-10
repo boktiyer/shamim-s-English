@@ -5,7 +5,8 @@ import { ClipboardList, Plus } from "lucide-react";
 import { requireAdmin } from "@/lib/auth/dal";
 import { batchOptions, getAdminBatches } from "@/lib/admin/accounts-data";
 import { getAdminExams, type AdminExam } from "@/lib/admin/exams-data";
-import { duplicateExam } from "./actions";
+import { deleteExam, duplicateExam } from "./actions";
+import { FormAlert } from "@/components/auth/form-parts";
 import { DashboardSkeleton, EmptyState, PageHeader, Panel } from "@/components/dashboard/ui";
 import { FilterBar, ResponsiveTable, StatusPill, strParam, type Column } from "@/components/admin/ui";
 import { ActionButton } from "@/components/admin/forms";
@@ -48,6 +49,13 @@ function actions(e: AdminExam) {
       <Link href={`/admin/exams/${e.id}`} className={buttonClass({ variant: "outline", className: "h-10 px-3" })}>Edit</Link>
       <Link href={`/admin/results/${e.id}`} className={buttonClass({ variant: "outline", className: "h-10 px-3" })}>Results</Link>
       <ActionButton action={duplicateExam} fields={{ id: e.id }} label="Duplicate" />
+      <ActionButton
+        action={deleteExam}
+        fields={{ id: e.id, stay: "1" }}
+        label="Delete"
+        variant="destructive"
+        confirmText={`Delete "${e.title}"? All its questions and student attempts will be permanently deleted.`}
+      />
     </>
   );
 }
@@ -69,6 +77,7 @@ async function Exams({ searchParams }: Pick<PageProps<"/admin/exams">, "searchPa
           </Link>
         }
       />
+      {sp.deleted === "1" && <FormAlert type="success">Exam deleted.</FormAlert>}
       <FilterBar
         search={false}
         filters={[

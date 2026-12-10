@@ -123,7 +123,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1">{children}</main>
         <SiteFooter />
         <Suspense fallback={null}>
-          <HideOnPaths prefixes={["/admin", "/exam"]}>
+          <HideOnPaths prefixes={["/admin", "/exam", "/batch-exam/attempt"]}>
             <FloatingContact />
           </HideOnPaths>
           <StickyEnrollBar />

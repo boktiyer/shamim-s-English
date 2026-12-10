@@ -90,7 +90,7 @@ export async function getAdminExam(id: string): Promise<{ exam: AdminExam; quest
 
 export type ResultRow = {
   attemptId: string;
-  profileId: string;
+  profileId: string | null;
   studentId: string;
   name: string;
   batchId: string | null;
@@ -104,42 +104,77 @@ export type ResultRow = {
   submittedAt: string | null;
   status: string;
   rank: number;
+  isGuest: boolean;
 };
 
-/** Submitted attempts of an exam, ranked by score (ties share a rank; faster time first in the list). */
+/** Submitted attempts of an exam (regular + shared guest), ranked by score (faster time first). */
 export async function getExamResults(examId: string, batch?: string): Promise<ResultRow[]> {
   const supabase = await createClient();
   await supabase.rpc("finalize_expired_attempts"); // close attempts whose time ran out
-  const { data, error } = await supabase
+
+  type Row = {
+    id: string;
+    profile_id: string | null;
+    guest_session_id?: string | null;
+    guest_name?: string | null;
+    guest_roll?: string | null;
+    attempt_no: number;
+    score: number | null;
+    correct_count: number | null;
+    wrong_count: number | null;
+    skipped_count: number | null;
+    started_at: string;
+    submitted_at: string | null;
+    status: string;
+    profile: { student_id: string; full_name: string; batch_id: string | null; batch: { name: string } | null } | null;
+    guest?: { batch_id: string | null; batch: { name: string } | null } | null;
+  };
+
+  let res = await supabase
     .from("attempts")
-    .select("id, profile_id, attempt_no, score, correct_count, wrong_count, skipped_count, started_at, submitted_at, status, profile:profiles(student_id, full_name, batch_id, batch:batches(name))")
+    .select(
+      "id, profile_id, guest_session_id, guest_name, guest_roll, attempt_no, score, correct_count, wrong_count, skipped_count, started_at, submitted_at, status, profile:profiles(student_id, full_name, batch_id, batch:batches(name)), guest:guest_exam_sessions(batch_id, batch:batches(name))"
+    )
     .eq("exam_id", examId)
     .neq("status", "in_progress")
     .limit(5000);
-  if (error) console.error("[results]", error.message);
-  type Row = {
-    id: string; profile_id: string; attempt_no: number; score: number | null; correct_count: number | null; wrong_count: number | null;
-    skipped_count: number | null; started_at: string; submitted_at: string | null; status: string;
-    profile: { student_id: string; full_name: string; batch_id: string | null; batch: { name: string } | null } | null;
-  };
-  const rows = ((data ?? []) as unknown as Row[])
-    .map((a) => ({
-      attemptId: a.id,
-      profileId: a.profile_id,
-      studentId: a.profile?.student_id ?? "—",
-      name: a.profile?.full_name ?? "—",
-      batchId: a.profile?.batch_id ?? null,
-      batchName: a.profile?.batch?.name ?? "—",
-      attemptNo: a.attempt_no,
-      score: Number(a.score ?? 0),
-      correct: a.correct_count ?? 0,
-      wrong: a.wrong_count ?? 0,
-      skipped: a.skipped_count ?? 0,
-      seconds: a.submitted_at ? Math.max(0, Math.round((Date.parse(a.submitted_at) - Date.parse(a.started_at)) / 1000)) : 0,
-      submittedAt: a.submitted_at,
-      status: a.status,
-      rank: 0,
-    }))
+
+  // Graceful fallback before migration 18 is applied
+  if (res.error && /guest_/.test(res.error.message)) {
+    res = (await supabase
+      .from("attempts")
+      .select(
+        "id, profile_id, attempt_no, score, correct_count, wrong_count, skipped_count, started_at, submitted_at, status, profile:profiles(student_id, full_name, batch_id, batch:batches(name))"
+      )
+      .eq("exam_id", examId)
+      .neq("status", "in_progress")
+      .limit(5000)) as unknown as typeof res;
+  }
+
+  if (res.error) console.error("[results]", res.error.message);
+
+  const rows = ((res.data ?? []) as unknown as Row[])
+    .map((a) => {
+      const isGuest = !a.profile_id;
+      return {
+        attemptId: a.id,
+        profileId: a.profile_id,
+        studentId: isGuest ? (a.guest_roll ? `Roll ${a.guest_roll}` : "Guest") : a.profile?.student_id ?? "—",
+        name: isGuest ? a.guest_name ?? "Guest Student" : a.profile?.full_name ?? "—",
+        batchId: isGuest ? a.guest?.batch_id ?? null : a.profile?.batch_id ?? null,
+        batchName: isGuest ? a.guest?.batch?.name ?? "Shared Batch" : a.profile?.batch?.name ?? "—",
+        attemptNo: a.attempt_no,
+        score: Number(a.score ?? 0),
+        correct: a.correct_count ?? 0,
+        wrong: a.wrong_count ?? 0,
+        skipped: a.skipped_count ?? 0,
+        seconds: a.submitted_at ? Math.max(0, Math.round((Date.parse(a.submitted_at) - Date.parse(a.started_at)) / 1000)) : 0,
+        submittedAt: a.submitted_at,
+        status: a.status,
+        rank: 0,
+        isGuest,
+      };
+    })
     .filter((r) => !batch || r.batchId === batch)
     .sort((a, b) => b.score - a.score || a.seconds - b.seconds);
   rows.forEach((r, i) => {

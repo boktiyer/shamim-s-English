@@ -13,8 +13,8 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/admin
   if (!data) return new NextResponse("Not found", { status: 404 });
 
   const csv = toCsv([
-    ["rank", "student_id", "name", "batch", "attempt", "score", "correct", "wrong", "skipped", "time_seconds", "submitted_at", "status"],
-    ...results.map((r) => [r.rank, r.studentId, r.name, r.batchName, r.attemptNo, r.score, r.correct, r.wrong, r.skipped, r.seconds, r.submittedAt, r.status]),
+    ["rank", "type", "student_id_or_roll", "name", "batch", "attempt", "score", "correct", "wrong", "skipped", "time_seconds", "submitted_at", "status"],
+    ...results.map((r) => [r.rank, r.isGuest ? "shared_guest" : "student", r.studentId, r.name, r.batchName, r.attemptNo, r.score, r.correct, r.wrong, r.skipped, r.seconds, r.submittedAt, r.status]),
   ]);
   const name = data.exam.title.replace(/[^\wঀ-৿-]+/g, "-").slice(0, 60) || "exam";
   return new NextResponse(csv, {

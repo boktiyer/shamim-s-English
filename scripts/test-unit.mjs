@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkRows, normalizeAnswer, parsePastedQuestions, rowsFromTable } from "../src/lib/questions.ts";
 import { parseCsv, toCsv } from "../src/lib/csv.ts";
+import { hashSharedPassword, hashSessionToken, signStepToken, verifySharedPassword, verifyStepToken } from "../src/lib/shared-exam-crypto.ts";
 
 const row = (o = {}) => ({ question: "Q?", option_a: "a", option_b: "b", option_c: "c", option_d: "d", answer: "B", explanation: "", topic: "", ...o });
 
@@ -65,4 +66,21 @@ test("CSV export escapes formulas and keeps Bangla", () => {
   assert.ok(out.startsWith("﻿"));
   assert.match(out, /'=HYPERLINK/);
   assert.match(out, /নুসরাত,"a,b"/);
+});
+
+test("shared exam password hashing and step tokens", () => {
+  const h1 = hashSharedPassword("Batch@2026");
+  const h2 = hashSharedPassword("Batch@2026");
+  assert.notEqual(h1, h2);
+  assert.ok(verifySharedPassword("Batch@2026", h1));
+  assert.ok(!verifySharedPassword("wrong", h1));
+  assert.ok(!verifySharedPassword("Batch@2026", "bad-format"));
+
+  const secret = "test-secret-key";
+  const now = 1_700_000_000_000;
+  const tok = signStepToken("acc-123", secret, now);
+  assert.deepEqual(verifyStepToken(tok, secret, now + 60_000), { accessId: "acc-123" });
+  assert.equal(verifyStepToken(tok, "other-secret", now + 60_000), null);
+  assert.equal(verifyStepToken(tok, secret, now + 20 * 60_000), null);
+  assert.equal(hashSessionToken("abc").length, 64);
 });

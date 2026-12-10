@@ -35,6 +35,12 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
           <Link href="/register" className="font-semibold text-primary hover:underline">
             Register for a batch
           </Link>
+          <span className="mt-2 block text-xs text-muted-foreground">
+            Taking a shared batch exam?{" "}
+            <Link href="/batch-exam" className="font-semibold text-primary hover:underline">
+              Batch Exam Login
+            </Link>
+          </span>
         </>
       }
     >
