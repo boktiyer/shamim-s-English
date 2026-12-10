@@ -68,7 +68,7 @@ export const courses: Course[] = [
     category: "hsc-1st",
     lessons: 48,
     durationWeeks: 36,
-    students: 100,
+    students: 150,
     rating: 4.9,
     price: 8000,
     originalPrice: 10000,

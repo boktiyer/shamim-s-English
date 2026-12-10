@@ -45,9 +45,9 @@ export const achievements: Achievement[] = [
   {
     image: "/images/achievements/achievement-6.webp",
     title: "Bijoyee",
-    subtitle: "Chittagong College · Board Rank 73, HSC 2026",
-    tag: "Board Rank 73",
-    alt: "Shamim Sir congratulating Bijoyee from Chittagong College on achieving Board Rank 73 in HSC 2026",
+    subtitle: "Chittagong College · Top Result, HSC 2026",
+    tag: "Top Result",
+    alt: "Shamim Sir congratulating Bijoyee from Chittagong College on achieving a Top Result in HSC 2026",
   },
   {
     image: "/images/achievements/achievement-7.webp",
@@ -97,19 +97,5 @@ export const achievements: Achievement[] = [
     subtitle: "Shamim's English",
     tag: "Top Result",
     alt: "Shamim Sir congratulating a high-achieving student with a bouquet of flowers",
-  },
-  {
-    image: "/images/achievements/achievement-4.jpg",
-    title: "Student of the Year",
-    subtitle: "Shamim's English Annual Award",
-    tag: "Award",
-    alt: "Shamim Sir handing the Student of the Year trophy to a male student at the Shamim's English annual award",
-  },
-  {
-    image: "/images/achievements/achievement-5.jpg",
-    title: "Student of the Year",
-    subtitle: "Shamim's English Annual Award",
-    tag: "Award",
-    alt: "Shamim Sir handing the Student of the Year trophy to a female student at the Shamim's English annual award",
   },
 ];
