@@ -94,10 +94,18 @@ const attemptColumns: Column<GuestAttemptRow>[] = [
   {
     header: "Status",
     cell: (a) => (
-      <StatusBadge
-        status={a.status === "submitted" ? "completed" : a.status === "auto_submitted" ? "pending" : "active"}
-        label={a.status === "in_progress" ? "Running" : a.status === "auto_submitted" ? "Auto" : "Submitted"}
-      />
+      <div className="flex flex-wrap items-center gap-1.5">
+        <StatusBadge
+          status={a.status === "submitted" ? "completed" : a.status === "auto_submitted" ? "pending" : "active"}
+          label={a.status === "in_progress" ? "Running" : a.status === "auto_submitted" ? "Auto" : "Submitted"}
+        />
+        {a.tabSwitchCount > 0 && (
+          <StatusBadge
+            status={a.autoSubmittedReason === "tab_switch_limit" || a.tabSwitchCount >= 2 ? "cancelled" : "pending"}
+            label={a.autoSubmittedReason === "tab_switch_limit" || a.tabSwitchCount >= 2 ? "2/2 auto-tab" : `${a.tabSwitchCount}/2 warn`}
+          />
+        )}
+      </div>
     ),
   },
 ];

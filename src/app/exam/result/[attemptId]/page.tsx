@@ -32,6 +32,8 @@ type Result = {
   time_taken_seconds: number;
   rank: number;
   participants: number;
+  tab_switch_count?: number;
+  auto_submitted_reason?: string | null;
   review_available: boolean;
   review_available_at: string | null;
   review: ReviewItem[] | null;
@@ -81,7 +83,13 @@ async function ExamResult({ params }: Pick<PageProps<"/exam/result/[attemptId]">
             <Medal className="size-4 text-highlight" aria-hidden /> Rank {r.rank} of {r.participants} in your batch
           </p>
         )}
-        {r.status === "auto_submitted" && <p className="mt-3 text-sm opacity-90">Time ran out, so your exam was submitted automatically.</p>}
+        {r.status === "auto_submitted" && (
+          <p className="mt-3 text-sm opacity-95">
+            {r.auto_submitted_reason === "tab_switch_limit"
+              ? "EXAM AUTOMATICALLY SUBMITTED — Your examination was automatically submitted because you switched tabs for the second time."
+              : "Time ran out, so your exam was submitted automatically."}
+          </p>
+        )}
       </div>
 
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">

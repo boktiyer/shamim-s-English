@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BadgeCheck, Bell, BookOpen, ClipboardList, FileSpreadsheet, GraduationCap, KeyRound, Layers, LayoutDashboard,
-  Library, Menu, Package, Receipt, Settings, UserPlus, Users,
+  Library, Menu, Package, Receipt, Settings, ShieldAlert, UserPlus, Users,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -27,6 +27,7 @@ export const adminNavGroups = [
       { title: "Exams", href: "/admin/exams", icon: ClipboardList },
       { title: "Shared Exam Access", href: "/admin/shared-exams", icon: KeyRound },
       { title: "Results", href: "/admin/results", icon: FileSpreadsheet },
+      { title: "Exam Violations", href: "/admin/violations", icon: ShieldAlert },
     ],
   },
   {

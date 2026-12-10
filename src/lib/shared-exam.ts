@@ -319,6 +319,8 @@ export type GuestAttemptRow = {
   startedAt: string;
   submittedAt: string | null;
   status: string;
+  tabSwitchCount: number;
+  autoSubmittedReason: string | null;
 };
 
 export async function getSharedExamAccessList(): Promise<{
@@ -404,30 +406,68 @@ export async function getSharedExamAttempts(filters: {
   const supabase = await createClient();
   await supabase.rpc("finalize_expired_attempts");
 
-  let q = supabase
-    .from("attempts")
-    .select(`
-      id, exam_id, shared_access_id, guest_name, guest_roll, attempt_no,
-      score, correct_count, wrong_count, skipped_count, started_at, submitted_at, status, question_order,
-      exam:exams(title, marks_per_question),
-      access:shared_exam_access(label, batch:batches(name)),
-      session:guest_exam_sessions(batch:batches(name))
-    `)
-    .not("guest_session_id", "is", null)
-    .order("started_at", { ascending: false })
-    .limit(500);
+  const buildQuery = (withViolations: boolean) => {
+    const cols = withViolations
+      ? `id, exam_id, shared_access_id, guest_name, guest_roll, attempt_no,
+         score, correct_count, wrong_count, skipped_count, started_at, submitted_at, status, question_order,
+         tab_switch_count, auto_submitted_reason,
+         exam:exams(title, marks_per_question),
+         access:shared_exam_access(label, batch:batches(name)),
+         session:guest_exam_sessions(batch:batches(name))`
+      : `id, exam_id, shared_access_id, guest_name, guest_roll, attempt_no,
+         score, correct_count, wrong_count, skipped_count, started_at, submitted_at, status, question_order,
+         exam:exams(title, marks_per_question),
+         access:shared_exam_access(label, batch:batches(name)),
+         session:guest_exam_sessions(batch:batches(name))`;
 
-  if (filters.accessId) q = q.eq("shared_access_id", filters.accessId);
-  if (filters.examId) q = q.eq("exam_id", filters.examId);
+    let q = supabase
+      .from("attempts")
+      .select(cols)
+      .not("guest_session_id", "is", null)
+      .order("started_at", { ascending: false })
+      .limit(500);
 
-  const { data, error } = await q;
+    if (filters.accessId) q = q.eq("shared_access_id", filters.accessId);
+    if (filters.examId) q = q.eq("exam_id", filters.examId);
+    return q;
+  };
+
+  let { data, error } = await buildQuery(true);
+  if (error && /tab_switch_count|auto_submitted_reason/.test(error.message)) {
+    const fallback = await buildQuery(false);
+    data = fallback.data;
+    error = fallback.error;
+  }
+
   if (error) {
     if (isMissingSharedTable(error)) return { attempts: [], missingTable: true };
     console.error("[shared-exam] attempts:", error.message);
     return { attempts: [], missingTable: false };
   }
 
-  const attempts: GuestAttemptRow[] = (data ?? []).map((a) => {
+  type AttemptSelectRow = {
+    id: string;
+    exam_id: string;
+    shared_access_id: string | null;
+    guest_name: string | null;
+    guest_roll: string | null;
+    attempt_no: number;
+    score: number | null;
+    correct_count: number | null;
+    wrong_count: number | null;
+    skipped_count: number | null;
+    started_at: string;
+    submitted_at: string | null;
+    status: string;
+    question_order: unknown;
+    tab_switch_count?: number | null;
+    auto_submitted_reason?: string | null;
+    exam: unknown;
+    access: unknown;
+    session: unknown;
+  };
+
+  const attempts: GuestAttemptRow[] = ((data ?? []) as unknown as AttemptSelectRow[]).map((a) => {
     const exam = (Array.isArray(a.exam) ? a.exam[0] : a.exam) as { title?: string; marks_per_question?: number } | null;
     const access = (Array.isArray(a.access) ? a.access[0] : a.access) as {
       label?: string;
@@ -459,6 +499,8 @@ export async function getSharedExamAttempts(filters: {
       startedAt: a.started_at,
       submittedAt: a.submitted_at,
       status: a.status,
+      tabSwitchCount: Number(a.tab_switch_count ?? 0),
+      autoSubmittedReason: a.auto_submitted_reason ?? null,
     };
   });
 

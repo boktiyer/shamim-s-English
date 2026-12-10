@@ -391,6 +391,99 @@ check("admin reads guest attempt via get_attempt_result", Number(admView1.score)
 await as(ADMIN, "update public.shared_exam_access set is_enabled=false where id=$1", [sharedAccess]);
 await expectError("disabled access blocks starting exam", () => as(SERVICE, "select public.guest_start_attempt($1, $2)", [g2, sharedExam]), /disabled/);
 
+console.log("\nanti-cheating: tab switching (1st warning, 2nd auto-submit)");
+const acExam = (
+  await as(
+    ADMIN,
+    "insert into public.exams (title, duration_minutes, marks_per_question, negative_marking, pass_mark, status, max_attempts) values ('Anti-Cheat Exam', 20, 2, 0.5, 2, 'published', 1) returning id"
+  )
+).rows[0].id;
+await as(ADMIN, "insert into public.exam_batches (exam_id, batch_id) values ($1, $2)", [acExam, sharedBatch]);
+const acQ1 = (await as(ADMIN, "insert into public.questions (exam_id, question_text, option_a, option_b, option_c, option_d, correct_option, position) values ($1,'AC Q1','A1','B1','C1','D1','A',0) returning id", [acExam])).rows[0].id;
+const acQ2 = (await as(ADMIN, "insert into public.questions (exam_id, question_text, option_a, option_b, option_c, option_d, correct_option, position) values ($1,'AC Q2','A2','B2','C2','D2','C',1) returning id", [acExam])).rows[0].id;
+
+// Enroll Student A cleanly in sharedBatch as active student
+await as(ADMIN, "update public.profiles set batch_id=$1, account_status='active' where id=$2", [sharedBatch, aId]);
+await as(ADMIN, "insert into public.batch_enrollments (profile_id, batch_id, status) values ($1,$2,'active') on conflict (profile_id, batch_id) do update set status='active', expires_at=null", [aId, sharedBatch]);
+
+const acAttempt = (await as(A, "select public.start_attempt($1) as id", [acExam])).rows[0].id;
+
+// 1st tab switch -> warning only, count = 1, still in_progress, answers saved
+const v1 = (
+  await as(A, "select public.record_tab_violation($1, $2, 'visibility_hidden', $3::jsonb) as r", [
+    acAttempt,
+    "ev-student-first-01",
+    JSON.stringify([{ q: acQ1, o: "A", m: false }]),
+  ])
+).rows[0].r;
+check("1st tab switch issues warning (1/2) & keeps exam in progress", v1.violation_count === 1 && v1.action === "warning" && v1.status === "in_progress" && v1.auto_submitted === false);
+
+// Duplicate event_id does NOT increase violation count
+const v1Dup = (
+  await as(A, "select public.record_tab_violation($1, $2, 'visibility_hidden', $3::jsonb) as r", [
+    acAttempt,
+    "ev-student-first-01",
+    JSON.stringify([{ q: acQ1, o: "A", m: false }]),
+  ])
+).rows[0].r;
+check("duplicate event_id is idempotent (count remains 1)", v1Dup.duplicate === true && v1Dup.violation_count === 1);
+
+// Refresh persists warning count 1/2
+const refreshedPaper = (await as(A, "select public.get_attempt_paper($1) as p", [acAttempt])).rows[0].p;
+check("refresh preserves server tab_switch_count = 1", Number(refreshedPaper.tab_switch_count) === 1 && refreshedPaper.questions[0].selected === "A");
+
+// Security checks: student cannot tamper with violations or another student's attempt
+await expectError("student cannot insert into exam_violations directly", () =>
+  as(A, "insert into public.exam_violations (attempt_id, exam_id, profile_id, event_id, violation_number, action_taken) values ($1,$2,$3,'hack-event-01',1,'warning')", [acAttempt, acExam, aId])
+);
+check("student cannot update attempts.tab_switch_count directly", (await as(A, "update public.attempts set tab_switch_count=0 where id=$1 returning id", [acAttempt])).rows.length === 0);
+await expectError("another student cannot record violation on A's attempt", () =>
+  as(S, "select public.record_tab_violation($1, 'ev-other-student-1', 'visibility_hidden', '[]'::jsonb)", [acAttempt]), /Attempt not found/
+);
+check("another student cannot read A's exam_violations", (await as(S, "select id from public.exam_violations where attempt_id=$1", [acAttempt])).rows.length === 0);
+
+// 2nd tab switch -> saves latest answer for acQ2 (changing / adding), sets count=2 & auto_submitted
+const v2 = (
+  await as(A, "select public.record_tab_violation($1, $2, 'window_blur', $3::jsonb) as r", [
+    acAttempt,
+    "ev-student-second-02",
+    JSON.stringify([{ q: acQ1, o: "A", m: false }, { q: acQ2, o: "C", m: false }]),
+  ])
+).rows[0].r;
+check("2nd tab switch atomically auto-submits with tab_switch_limit", v2.violation_count === 2 && v2.action === "auto_submitted" && v2.status === "auto_submitted" && v2.auto_submitted === true && v2.auto_submitted_reason === "tab_switch_limit" && Boolean(v2.submitted_at));
+
+// Duplicate 2nd violation request stays idempotent
+const v2Dup = (
+  await as(A, "select public.record_tab_violation($1, $2, 'window_blur', '[]'::jsonb) as r", [acAttempt, "ev-student-second-02"])
+).rows[0].r;
+check("duplicate 2nd violation event remains idempotent at count=2", v2Dup.duplicate === true && v2Dup.violation_count === 2);
+
+// Answers saved accurately & cannot edit or restart after auto-submit
+const acResult = (await as(A, "select public.get_attempt_result($1) as r", [acAttempt])).rows[0].r;
+check("latest answers graded accurately on auto-submit (4/4 marks)", Number(acResult.score) === 4 && acResult.auto_submitted_reason === "tab_switch_limit" && Number(acResult.tab_switch_count) === 2);
+const saveAfter = (await as(A, "select public.save_answers($1, $2::jsonb) as r", [acAttempt, JSON.stringify([{ q: acQ1, o: "B", m: false }])])).rows[0].r;
+check("answers cannot be modified after violation auto-submit", saveAfter.ok === false && saveAfter.reason === "submitted");
+await expectError("auto-submitted exam cannot be restarted (max_attempts=1)", () => as(A, "select public.start_attempt($1)", [acExam]), /no attempts left/);
+
+// Admin can view violation history
+const admViolations = (await as(ADMIN, "select violation_number, event_type, action_taken from public.exam_violations where attempt_id=$1 order by violation_number", [acAttempt])).rows;
+check("admin reads complete violation history (2 events)", admViolations.length === 2 && admViolations[0].action_taken === "warning" && admViolations[1].action_taken === "auto_submitted");
+
+// Guest batch exam anti-cheat test (re-enable sharedAccess and test g1/g2 or new guest session g3)
+await as(ADMIN, "update public.shared_exam_access set is_enabled=true where id=$1", [sharedAccess]);
+const g3 = (
+  await as(
+    SERVICE,
+    "insert into public.guest_exam_sessions (access_id, token_hash, student_name, student_roll, batch_id, expires_at) values ($1, 'tokhash3', 'Kamrul Hasan', '103', $2, now() + interval '4 hours') returning id",
+    [sharedAccess, sharedBatch]
+  )
+).rows[0].id;
+const g3Attempt = (await as(SERVICE, "select public.guest_start_attempt($1, $2) as id", [g3, sharedExam])).rows[0].id;
+const gv1 = (await as(SERVICE, "select public.guest_record_tab_violation($1, $2, 'ev-guest-first-001', 'visibility_hidden', $3::jsonb) as r", [g3, g3Attempt, JSON.stringify([{ q: sq1, o: "A", m: false }])])).rows[0].r;
+const gv2 = (await as(SERVICE, "select public.guest_record_tab_violation($1, $2, 'ev-guest-second-02', 'visibility_hidden', $3::jsonb) as r", [g3, g3Attempt, JSON.stringify([{ q: sq1, o: "A", m: false }, { q: sq2, o: "B", m: false }])])).rows[0].r;
+const g3Result = (await as(SERVICE, "select public.guest_get_attempt_result($1, $2) as r", [g3, g3Attempt])).rows[0].r;
+check("guest batch exam 1st warning -> 2nd auto-submit saves latest answers (4 marks)", gv1.violation_count === 1 && gv1.status === "in_progress" && gv2.violation_count === 2 && gv2.auto_submitted_reason === "tab_switch_limit" && Number(g3Result.score) === 4);
+
 console.log("\nmisc");
 const before = (await db.query("select updated_at from public.courses where id=$1", [course])).rows[0].updated_at;
 await new Promise((r) => setTimeout(r, 20));

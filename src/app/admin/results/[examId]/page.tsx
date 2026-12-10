@@ -6,7 +6,7 @@ import { ArrowLeft, Award, Download, Percent, Sigma, Users } from "lucide-react"
 import { requireAdmin } from "@/lib/auth/dal";
 import { batchOptions, getAdminBatches } from "@/lib/admin/accounts-data";
 import { getAdminExam, getExamAnalytics, getExamResults, type ResultRow } from "@/lib/admin/exams-data";
-import { DashboardSkeleton, EmptyState, PageHeader, Panel } from "@/components/dashboard/ui";
+import { DashboardSkeleton, EmptyState, PageHeader, Panel, StatusBadge } from "@/components/dashboard/ui";
 import { FilterBar, KpiCard, ResponsiveTable, strParam, type Column } from "@/components/admin/ui";
 import { buttonClass } from "@/lib/button-class";
 import { formatDuration } from "@/lib/format";
@@ -39,6 +39,18 @@ const columns: Column<ResultRow>[] = [
   { header: "Batch", cell: (r) => r.batchName, hideOnMobile: true },
   { header: "Score", cell: (r) => <span className="font-semibold tabular-nums">{r.score}</span> },
   { header: "✓ / ✗ / –", cell: (r) => <span className="tabular-nums">{r.correct} / {r.wrong} / {r.skipped}</span> },
+  {
+    header: "Tab Switches",
+    hideOnMobile: true,
+    cell: (r) =>
+      r.autoSubmittedReason === "tab_switch_limit" || r.tabSwitchCount >= 2 ? (
+        <StatusBadge status="cancelled" label={`${r.tabSwitchCount}/2 Auto`} />
+      ) : r.tabSwitchCount === 1 ? (
+        <StatusBadge status="pending" label="1/2 Warned" />
+      ) : (
+        <span className="text-muted-foreground">—</span>
+      ),
+  },
   { header: "Time", cell: (r) => <span className="tabular-nums">{formatDuration(r.seconds)}</span> },
 ];
 

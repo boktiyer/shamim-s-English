@@ -78,7 +78,15 @@ export async function submitExam(attemptId: string, answers: unknown): Promise<{
   const supabase = await createClient();
   const parsed = answersSchema.safeParse(answers);
   if (parsed.success && parsed.data.length) {
-    await supabase.rpc("save_answers", { p_attempt: id.data, p_answers: parsed.data });
+    const { data: saveData, error: saveError } = await supabase.rpc("save_answers", { p_attempt: id.data, p_answers: parsed.data });
+    if (saveError) {
+      console.error("[submit exam save]", saveError.message);
+      return { error: "Could not save your latest answers. Check your connection and try again." };
+    }
+    const r = saveData as { ok: boolean; reason?: string } | null;
+    if (r && !r.ok && r.reason !== "time_over" && r.reason !== "submitted") {
+      return { error: "Could not save your latest answers. Please try again." };
+    }
   }
   const { error } = await supabase.rpc("submit_attempt", { p_attempt: id.data });
   if (error) {
@@ -86,6 +94,78 @@ export async function submitExam(attemptId: string, answers: unknown): Promise<{
     return { error: "Could not submit. Check your connection and try again." };
   }
   redirect(`/exam/result/${id.data}`);
+}
+
+export type ViolationResult =
+  | {
+      ok: true;
+      duplicate: boolean;
+      violationCount: number;
+      status: "in_progress" | "submitted" | "auto_submitted";
+      autoSubmitted: boolean;
+      autoSubmittedReason: string | null;
+      submittedAt: string | null;
+    }
+  | { ok: false; reason: string };
+
+const eventIdSchema = z.string().trim().min(8).max(100);
+const eventTypeSchema = z.enum(["visibility_hidden", "window_blur"]);
+
+/** Atomically logs a tab-switch violation, saves latest answers, and auto-submits on the 2nd switch. */
+export async function recordTabViolation(
+  attemptId: string,
+  eventId: string,
+  eventType: "visibility_hidden" | "window_blur",
+  answers: unknown
+): Promise<ViolationResult> {
+  const id = uuid.safeParse(attemptId);
+  const eid = eventIdSchema.safeParse(eventId);
+  const etype = eventTypeSchema.safeParse(eventType);
+  const parsed = answersSchema.safeParse(answers);
+  if (!id.success || !eid.success || !etype.success || !parsed.success) {
+    return { ok: false, reason: "invalid" };
+  }
+
+  const g = await guard();
+  if (!g.ok) return { ok: false, reason: g.reason };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("record_tab_violation", {
+    p_attempt: id.data,
+    p_event_id: eid.data,
+    p_event_type: etype.data,
+    p_answers: parsed.data,
+  });
+
+  if (error) {
+    console.error("[record tab violation]", error.message);
+    if (/Could not find the function|does not exist/i.test(error.message)) {
+      return { ok: false, reason: "unavailable" };
+    }
+    return { ok: false, reason: /access/i.test(error.message) ? "access" : "error" };
+  }
+
+  const r = data as {
+    ok?: boolean;
+    duplicate?: boolean;
+    violation_count?: number;
+    status?: "in_progress" | "submitted" | "auto_submitted";
+    auto_submitted?: boolean;
+    auto_submitted_reason?: string | null;
+    submitted_at?: string | null;
+  } | null;
+
+  if (!r?.ok) return { ok: false, reason: "error" };
+
+  return {
+    ok: true,
+    duplicate: Boolean(r.duplicate),
+    violationCount: Number(r.violation_count ?? 0),
+    status: r.status ?? "in_progress",
+    autoSubmitted: Boolean(r.auto_submitted),
+    autoSubmittedReason: r.auto_submitted_reason ?? null,
+    submittedAt: r.submitted_at ?? null,
+  };
 }
 
 export type DemoResult = {

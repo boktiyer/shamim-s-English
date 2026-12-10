@@ -26,6 +26,8 @@ export function ClearExamStorage({ attemptId }: { attemptId: string }) {
   useEffect(() => {
     try {
       localStorage.removeItem(`exam-answers:${attemptId}`);
+      localStorage.removeItem(`exam-pending-violation:${attemptId}`);
+      localStorage.removeItem(`exam-tabs:${attemptId}`);
     } catch {
       /* ignore */
     }

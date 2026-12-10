@@ -22,7 +22,7 @@ import {
   hashSessionToken,
   verifySharedPassword,
 } from "@/lib/shared-exam-crypto";
-import type { SaveResult } from "@/app/exam/actions";
+import type { SaveResult, ViolationResult } from "@/app/exam/actions";
 
 /**
  * Server Actions for Shared Batch Exam Login & Guest Exam Execution.
@@ -261,11 +261,19 @@ export async function submitGuestExam(attemptId: string, answers: unknown): Prom
 
   const parsed = answersSchema.safeParse(answers);
   if (parsed.success && parsed.data.length) {
-    await admin.rpc("guest_save_answers", {
+    const { data: saveData, error: saveError } = await admin.rpc("guest_save_answers", {
       p_session: session.id,
       p_attempt: id.data,
       p_answers: parsed.data,
     });
+    if (saveError) {
+      console.error("[guest submit exam save]", saveError.message);
+      return { error: "Could not save your latest answers. Check your connection and try again." };
+    }
+    const r = saveData as { ok: boolean; reason?: string } | null;
+    if (r && !r.ok && r.reason !== "time_over" && r.reason !== "submitted") {
+      return { error: "Could not save your latest answers. Please try again." };
+    }
   }
 
   const { error } = await admin.rpc("guest_submit_attempt", {
@@ -279,4 +287,67 @@ export async function submitGuestExam(attemptId: string, answers: unknown): Prom
   }
 
   redirect(`/batch-exam/result/${id.data}`);
+}
+
+const eventIdSchema = z.string().trim().min(8).max(100);
+const eventTypeSchema = z.enum(["visibility_hidden", "window_blur"]);
+
+/** Atomically logs a tab-switch violation for a shared batch guest attempt. */
+export async function recordGuestTabViolation(
+  attemptId: string,
+  eventId: string,
+  eventType: "visibility_hidden" | "window_blur",
+  answers: unknown
+): Promise<ViolationResult> {
+  const id = uuid.safeParse(attemptId);
+  const eid = eventIdSchema.safeParse(eventId);
+  const etype = eventTypeSchema.safeParse(eventType);
+  const parsed = answersSchema.safeParse(answers);
+  if (!id.success || !eid.success || !etype.success || !parsed.success) {
+    return { ok: false, reason: "invalid" };
+  }
+
+  const session = await getActiveGuestSession();
+  if (!session) return { ok: false, reason: "login" };
+
+  const admin = createAdminClient();
+  if (!admin) return { ok: false, reason: "error" };
+
+  const { data, error } = await admin.rpc("guest_record_tab_violation", {
+    p_session: session.id,
+    p_attempt: id.data,
+    p_event_id: eid.data,
+    p_event_type: etype.data,
+    p_answers: parsed.data,
+  });
+
+  if (error) {
+    console.error("[guest record tab violation]", error.message);
+    if (/Could not find the function|does not exist/i.test(error.message)) {
+      return { ok: false, reason: "unavailable" };
+    }
+    return { ok: false, reason: /no longer active|expired/i.test(error.message) ? "access" : "error" };
+  }
+
+  const r = data as {
+    ok?: boolean;
+    duplicate?: boolean;
+    violation_count?: number;
+    status?: "in_progress" | "submitted" | "auto_submitted";
+    auto_submitted?: boolean;
+    auto_submitted_reason?: string | null;
+    submitted_at?: string | null;
+  } | null;
+
+  if (!r?.ok) return { ok: false, reason: "error" };
+
+  return {
+    ok: true,
+    duplicate: Boolean(r.duplicate),
+    violationCount: Number(r.violation_count ?? 0),
+    status: r.status ?? "in_progress",
+    autoSubmitted: Boolean(r.auto_submitted),
+    autoSubmittedReason: r.auto_submitted_reason ?? null,
+    submittedAt: r.submitted_at ?? null,
+  };
 }

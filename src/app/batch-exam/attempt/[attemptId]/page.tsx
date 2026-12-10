@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getActiveGuestSession } from "@/lib/shared-exam";
-import { saveGuestAnswers, submitGuestExam } from "@/app/batch-exam/actions";
+import { recordGuestTabViolation, saveGuestAnswers, submitGuestExam } from "@/app/batch-exam/actions";
 import { Container } from "@/components/layout/container";
 import { DashboardSkeleton } from "@/components/dashboard/ui";
 import { ExamRunner, type Paper } from "@/components/exam/exam-runner";
@@ -57,9 +57,12 @@ async function GuestAttempt({ params }: Props) {
           ...paper,
           marks_per_question: Number(paper.marks_per_question),
           negative_marking: Number(paper.negative_marking),
+          tab_switch_count: Number(paper.tab_switch_count ?? 0),
+          auto_submitted_reason: paper.auto_submitted_reason ?? null,
         }}
         onSave={saveGuestAnswers}
         onSubmit={submitGuestExam}
+        onViolation={recordGuestTabViolation}
         resultBasePath="/batch-exam/result"
         loginPath="/batch-exam?error=session"
       />

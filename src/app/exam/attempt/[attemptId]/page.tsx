@@ -29,5 +29,15 @@ async function Attempt({ params }: Pick<PageProps<"/exam/attempt/[attemptId]">, 
   if (error || !data) notFound();
   const paper = data as Paper & { status: string };
   if (paper.status !== "in_progress") redirect(`/exam/result/${attemptId}`);
-  return <ExamRunner paper={{ ...paper, marks_per_question: Number(paper.marks_per_question), negative_marking: Number(paper.negative_marking) }} />;
+  return (
+    <ExamRunner
+      paper={{
+        ...paper,
+        marks_per_question: Number(paper.marks_per_question),
+        negative_marking: Number(paper.negative_marking),
+        tab_switch_count: Number(paper.tab_switch_count ?? 0),
+        auto_submitted_reason: paper.auto_submitted_reason ?? null,
+      }}
+    />
+  );
 }

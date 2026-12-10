@@ -103,6 +103,8 @@ export type ResultRow = {
   seconds: number;
   submittedAt: string | null;
   status: string;
+  tabSwitchCount: number;
+  autoSubmittedReason: string | null;
   rank: number;
   isGuest: boolean;
 };
@@ -126,6 +128,8 @@ export async function getExamResults(examId: string, batch?: string): Promise<Re
     started_at: string;
     submitted_at: string | null;
     status: string;
+    tab_switch_count?: number | null;
+    auto_submitted_reason?: string | null;
     profile: { student_id: string; full_name: string; batch_id: string | null; batch: { name: string } | null } | null;
     guest?: { batch_id: string | null; batch: { name: string } | null } | null;
   };
@@ -133,14 +137,14 @@ export async function getExamResults(examId: string, batch?: string): Promise<Re
   let res = await supabase
     .from("attempts")
     .select(
-      "id, profile_id, guest_session_id, guest_name, guest_roll, attempt_no, score, correct_count, wrong_count, skipped_count, started_at, submitted_at, status, profile:profiles(student_id, full_name, batch_id, batch:batches(name)), guest:guest_exam_sessions(batch_id, batch:batches(name))"
+      "id, profile_id, guest_session_id, guest_name, guest_roll, attempt_no, score, correct_count, wrong_count, skipped_count, started_at, submitted_at, status, tab_switch_count, auto_submitted_reason, profile:profiles(student_id, full_name, batch_id, batch:batches(name)), guest:guest_exam_sessions(batch_id, batch:batches(name))"
     )
     .eq("exam_id", examId)
     .neq("status", "in_progress")
     .limit(5000);
 
-  // Graceful fallback before migration 18 is applied
-  if (res.error && /guest_/.test(res.error.message)) {
+  // Graceful fallback before migrations 18/19 are applied
+  if (res.error && /guest_|tab_switch_count|auto_submitted_reason/.test(res.error.message)) {
     res = (await supabase
       .from("attempts")
       .select(
@@ -171,6 +175,8 @@ export async function getExamResults(examId: string, batch?: string): Promise<Re
         seconds: a.submitted_at ? Math.max(0, Math.round((Date.parse(a.submitted_at) - Date.parse(a.started_at)) / 1000)) : 0,
         submittedAt: a.submitted_at,
         status: a.status,
+        tabSwitchCount: Number(a.tab_switch_count ?? 0),
+        autoSubmittedReason: a.auto_submitted_reason ?? null,
         rank: 0,
         isGuest,
       };
