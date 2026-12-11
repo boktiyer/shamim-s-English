@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 export function PageHeader({ title, description, action }: { title: string; description?: string; action?: React.ReactNode }) {
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
+      <div className="min-w-0">
         <h1 className="text-h2">{title}</h1>
         {description && <p className="mt-1 text-muted-foreground">{description}</p>}
       </div>
@@ -22,7 +22,7 @@ export function Panel({ title, action, className, children }: { title?: string; 
   return (
     <section className={cn("rounded-2xl border bg-card p-5 sm:p-6", className)}>
       {(title || action) && (
-        <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           {title && <h2 className="text-h3">{title}</h2>}
           {action}
         </div>

@@ -63,7 +63,7 @@ async function BillingContent({ searchParams }: { searchParams: SearchParams }) 
             <div className="space-y-1 text-sm">
               <p className="font-semibold">Database setup needed (one-time)</p>
               <p className="text-muted-foreground">
-                Run <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">supabase/migrations/20261209000017_student_fee_billing.sql</code> in your Supabase SQL Editor to activate fee accounts and printable invoices.
+                Run <code className="break-all rounded bg-muted px-1.5 py-0.5 font-mono text-xs">supabase/migrations/20261209000017_student_fee_billing.sql</code> in your Supabase SQL Editor to activate fee accounts and printable invoices.
               </p>
             </div>
           </div>
@@ -151,13 +151,13 @@ async function BillingContent({ searchParams }: { searchParams: SearchParams }) 
           })}
         </div>
 
-        <form method="get" action="/admin/billing" className="flex flex-wrap gap-2">
+        <form method="get" action="/admin/billing" className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap">
           {filter !== "all" && <input type="hidden" name="filter" value={filter} />}
           <select
             name="batch"
             defaultValue={batchId ?? ""}
             aria-label="Filter by batch"
-            className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+            className="h-10 w-full max-w-full rounded-lg border border-input bg-background px-3 text-sm sm:w-auto sm:max-w-[200px]"
           >
             <option value="">All batches</option>
             {batches.map((b) => (
@@ -169,7 +169,7 @@ async function BillingContent({ searchParams }: { searchParams: SearchParams }) 
             name="q"
             defaultValue={q}
             placeholder="Name, ID or mobile…"
-            className="h-10 w-48 rounded-lg border border-input bg-background px-3 text-sm"
+            className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm sm:w-48"
           />
           <button type="submit" className={buttonClass({ variant: "outline", size: "sm", className: "h-10 px-4" })}>
             Filter

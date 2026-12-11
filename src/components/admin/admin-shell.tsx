@@ -121,7 +121,7 @@ export function AdminShell({ children, footer }: { children: React.ReactNode; fo
 
   return (
     <ToastProvider>
-      <div className="bg-muted/30">
+      <div className="overflow-x-clip bg-muted/30">
         {/* Mobile top bar */}
         <div className="sticky top-16 z-30 flex h-14 items-center gap-3 border-b bg-background px-4 lg:hidden print:hidden">
           <Sheet open={open} onOpenChange={setOpen}>
@@ -146,7 +146,7 @@ export function AdminShell({ children, footer }: { children: React.ReactNode; fo
           </p>
         </div>
 
-        <div className="mx-auto grid max-w-7xl lg:grid-cols-[240px_minmax(0,1fr)]">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)]">
           <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] overflow-y-auto border-r bg-background p-4 lg:block print:hidden">
             <p className="mb-4 px-3 text-sm font-bold">Admin Panel</p>
             <NavLinks />

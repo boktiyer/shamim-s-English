@@ -36,7 +36,7 @@ export function ResponsiveTable<T>({
   const rest = columns.filter((c) => c !== primary && !c.hideOnMobile);
   return (
     <>
-      <div className="hidden overflow-hidden rounded-2xl border bg-card md:block">
+      <div className="hidden overflow-x-auto rounded-2xl border bg-card md:block">
         <table className="w-full text-sm">
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead className="border-b bg-muted/50 text-left text-xs tracking-wide text-muted-foreground uppercase">
@@ -70,11 +70,11 @@ export function ResponsiveTable<T>({
 
       <ul className="space-y-3 md:hidden" aria-label={caption}>
         {rows.map((row) => (
-          <li key={rowKey(row)} className="rounded-2xl border bg-card p-4">
+          <li key={rowKey(row)} className="overflow-hidden rounded-2xl border bg-card p-4">
             <div className="font-medium">{primary.cell(row)}</div>
             <dl className="mt-3 grid gap-2 text-sm">
               {rest.map((c) => (
-                <div key={c.header} className="flex justify-between gap-4">
+                <div key={c.header} className="flex items-start justify-between gap-4">
                   <dt className="shrink-0 text-muted-foreground">{c.header}</dt>
                   <dd className="min-w-0 text-right break-words">{c.cell(row)}</dd>
                 </div>
@@ -152,7 +152,7 @@ export function Pagination({
   };
   const link = "flex h-11 min-w-11 items-center justify-center gap-1 rounded-lg border bg-background px-3 text-sm font-medium hover:bg-accent";
   return (
-    <nav aria-label="Pagination" className="flex items-center justify-between gap-3">
+    <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3">
       <p className="text-sm text-muted-foreground">
         Page {page} of {pages} · {total} total
       </p>

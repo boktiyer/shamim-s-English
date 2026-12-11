@@ -67,7 +67,7 @@ async function Overview() {
           <Link
             key={href}
             href={href}
-            className="flex min-h-14 items-center gap-3 rounded-xl border bg-background px-4 text-sm font-semibold hover:border-primary/40 hover:bg-accent"
+            className="flex min-h-14 min-w-0 items-center gap-3 rounded-xl border bg-background px-3 text-sm leading-tight font-semibold hover:border-primary/40 hover:bg-accent sm:px-4"
           >
             <Icon className="size-5 shrink-0 text-primary" aria-hidden />
             {label}
@@ -138,7 +138,7 @@ async function Overview() {
         )}
       </Panel>
 
-      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+      <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         <Wallet className="size-4" aria-hidden /> Approved course revenue: <strong className="text-foreground">{formatTaka(stats.revenue)}</strong> · Active course enrollments: {stats.activeEnrollments}
       </p>
     </div>

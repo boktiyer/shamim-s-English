@@ -165,7 +165,7 @@ async function SharedExamsContent({ searchParams }: { searchParams: SearchParams
             <div className="space-y-1 text-sm">
               <p className="font-semibold">Database migration needed (one-time)</p>
               <p className="text-muted-foreground">
-                Run <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">supabase/migrations/20261210000018_shared_batch_exam_access.sql</code> in your Supabase SQL Editor to enable Shared Batch Exam Login.
+                Run <code className="break-all rounded bg-muted px-1.5 py-0.5 font-mono text-xs">supabase/migrations/20261210000018_shared_batch_exam_access.sql</code> in your Supabase SQL Editor to enable Shared Batch Exam Login.
               </p>
             </div>
           </div>
@@ -174,9 +174,9 @@ async function SharedExamsContent({ searchParams }: { searchParams: SearchParams
 
       {/* Shareable URL bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-background px-4 py-3 text-sm">
-        <div>
+        <div className="min-w-0 flex-1">
           <span className="text-muted-foreground">Student Exam Login Link: </span>
-          <Link href="/batch-exam" target="_blank" rel="noopener noreferrer" className="font-mono font-semibold text-primary hover:underline">
+          <Link href="/batch-exam" target="_blank" rel="noopener noreferrer" className="break-all font-mono font-semibold text-primary hover:underline">
             {shareUrl}
           </Link>
         </div>
@@ -277,12 +277,12 @@ async function SharedExamsContent({ searchParams }: { searchParams: SearchParams
           </a>
         </div>
 
-        <form method="get" action="/admin/shared-exams" className="flex flex-wrap gap-2">
+        <form method="get" action="/admin/shared-exams" className="grid gap-2 sm:flex sm:flex-wrap">
           <select
             name="access"
             defaultValue={filterAccessId ?? ""}
             aria-label="Filter by shared login"
-            className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+            className="h-10 w-full max-w-full rounded-lg border border-input bg-background px-3 text-sm sm:w-auto sm:max-w-[220px]"
           >
             <option value="">All shared logins</option>
             {items.map((i) => (
@@ -293,7 +293,7 @@ async function SharedExamsContent({ searchParams }: { searchParams: SearchParams
             name="exam"
             defaultValue={filterExamId ?? ""}
             aria-label="Filter by exam"
-            className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+            className="h-10 w-full max-w-full rounded-lg border border-input bg-background px-3 text-sm sm:w-auto sm:max-w-[220px]"
           >
             <option value="">All exams</option>
             {exams.map((e) => (
@@ -304,7 +304,7 @@ async function SharedExamsContent({ searchParams }: { searchParams: SearchParams
             name="sort"
             defaultValue={sortMode}
             aria-label="Sort attempts"
-            className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+            className="h-10 w-full max-w-full rounded-lg border border-input bg-background px-3 text-sm sm:w-auto sm:max-w-[220px]"
           >
             <option value="highest">Highest score first</option>
             <option value="lowest">Lowest score first</option>

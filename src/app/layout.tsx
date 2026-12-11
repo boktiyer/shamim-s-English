@@ -6,6 +6,7 @@ import { Analytics } from "@/components/shared/analytics";
 import { FloatingContact } from "@/components/shared/floating-contact";
 import { HideOnPaths } from "@/components/shared/hide-on-paths";
 import { JsonLd } from "@/components/shared/json-ld";
+import { PwaInstallDesktopFloat, PwaInstallProvider } from "@/components/shared/pwa-install";
 import { ServiceWorkerRegister } from "@/components/shared/service-worker";
 import { ScrollProgress } from "@/components/shared/scroll-reveal";
 import { StickyEnrollBar } from "@/components/shared/sticky-enroll-bar";
@@ -118,16 +119,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         <OrgJsonLd />
-        <ScrollProgress />
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
-        <Suspense fallback={null}>
-          <HideOnPaths prefixes={["/admin", "/exam", "/batch-exam/attempt"]}>
-            <FloatingContact />
-          </HideOnPaths>
-          <StickyEnrollBar />
-        </Suspense>
+        <PwaInstallProvider>
+          <ScrollProgress />
+          <SiteHeader />
+          <main className="flex-1">{children}</main>
+          <SiteFooter />
+          <Suspense fallback={null}>
+            <HideOnPaths prefixes={["/admin", "/exam", "/batch-exam/attempt"]}>
+              <PwaInstallDesktopFloat />
+              <FloatingContact />
+            </HideOnPaths>
+            <StickyEnrollBar />
+          </Suspense>
+        </PwaInstallProvider>
         <Analytics />
         <ServiceWorkerRegister />
       </body>

@@ -4,6 +4,7 @@ import { footerNav } from "@/config/site";
 import { siteConfig } from "@/lib/site-config";
 import { getSiteConfig } from "@/lib/site-settings";
 import { Logo } from "@/components/shared/logo";
+import { PwaInstallFooterButton } from "@/components/shared/pwa-install";
 import { FacebookGroupButton, SocialLinks } from "@/components/shared/social-icons";
 import { Container } from "./container";
 
@@ -33,7 +34,10 @@ export async function SiteFooter() {
             {siteConfig.description}
           </p>
           <SocialLinks className="mt-6" />
-          <FacebookGroupButton className="mt-4" />
+          <div className="mt-4 flex flex-col items-start gap-3">
+            <FacebookGroupButton />
+            <PwaInstallFooterButton />
+          </div>
         </div>
 
         {/* Link groups */}

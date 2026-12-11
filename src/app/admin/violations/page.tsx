@@ -58,7 +58,6 @@ const columns: Column<ViolationRecordRow>[] = [
   },
   {
     header: "Violation Timestamps",
-    hideOnMobile: true,
     cell: (r) =>
       r.events.length ? (
         <ul className="space-y-0.5 text-xs text-muted-foreground">
@@ -131,7 +130,7 @@ async function ViolationsContent({ searchParams }: { searchParams: SearchParams 
           <div className="space-y-2 text-sm">
             <p className="font-semibold text-amber-800">Database migration required</p>
             <p className="text-muted-foreground">
-              Run <code className="rounded bg-muted px-1.5 py-0.5">supabase/migrations/20261211000019_exam_anti_cheat_violations.sql</code> in
+              Run <code className="break-all rounded bg-muted px-1.5 py-0.5">supabase/migrations/20261211000019_exam_anti_cheat_violations.sql</code> in
               the Supabase SQL Editor to enable server-side tab-switch tracking and violation history.
             </p>
           </div>

@@ -20,6 +20,7 @@ import {
   evaluateDeparture,
   evaluateReturn,
 } from "../src/lib/exam-anti-cheat.ts";
+import { detectPwaPlatform } from "../src/lib/pwa-platform.ts";
 
 const row = (o = {}) => ({ question: "Q?", option_a: "a", option_b: "b", option_c: "c", option_d: "d", answer: "B", explanation: "", topic: "", ...o });
 
@@ -204,4 +205,12 @@ test("anti-cheat detector: triggers once per tab switch, deduplicates blur+visib
   const id2 = createViolationEventId("12345678-aaaa-bbbb-cccc-1234567890ab");
   assert.notEqual(id1, id2);
   assert.ok(id1.length >= 8 && id1.length <= 100);
+});
+
+test("pwa platform detection: Android, iPhone, iPadOS, Mac, Windows", () => {
+  assert.equal(detectPwaPlatform("Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/125.0"), "android");
+  assert.equal(detectPwaPlatform("Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) Safari/605.1.15"), "ios");
+  assert.equal(detectPwaPlatform("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15", 5), "ios");
+  assert.equal(detectPwaPlatform("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_4) Chrome/124.0", 0), "mac");
+  assert.equal(detectPwaPlatform("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/124.0", 0), "windows");
 });
