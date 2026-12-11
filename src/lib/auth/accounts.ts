@@ -99,6 +99,41 @@ export async function createStudentAccount(input: {
   if (error || !created.user) throw new AccountError(error?.message ?? "Could not create the account");
   const profileId = created.user.id;
 
+  // Ensure profiles.student_id, batch_id, contact_email and must_change_password match
+  // even if the auth trigger ran before app_metadata was committed.
+  let actualStudentId = studentId;
+  const { data: finalizedId, error: finalizeError } = await supabase.rpc("finalize_created_student_profile", {
+    p_profile: profileId,
+    p_student_id: studentId,
+    p_batch: input.batchId,
+    p_contact_email: input.email ?? null,
+    p_must_change: true,
+  });
+
+  if (!finalizeError && typeof finalizedId === "string" && finalizedId) {
+    actualStudentId = finalizedId;
+  } else {
+    // Fallback if migration 20 has not run yet: still sync mutable profile fields and
+    // read back the exact stored student_id so WhatsApp/credentials never mismatch.
+    await supabase
+      .from("profiles")
+      .update({
+        batch_id: input.batchId,
+        contact_email: input.email ?? null,
+        must_change_password: true,
+      })
+      .eq("id", profileId);
+
+    const { data: storedProfile } = await supabase
+      .from("profiles")
+      .select("student_id")
+      .eq("id", profileId)
+      .maybeSingle();
+    if (storedProfile?.student_id) {
+      actualStudentId = storedProfile.student_id;
+    }
+  }
+
   const { error: enrollError } = await supabase.from("batch_enrollments").insert({
     profile_id: profileId,
     batch_id: input.batchId,
@@ -110,7 +145,7 @@ export async function createStudentAccount(input: {
   });
   if (enrollError) console.error("[accounts] enrollment", enrollError.message);
 
-  const creds = { profileId, studentId, name: input.fullName, phone: input.phone, password };
+  const creds = { profileId, studentId: actualStudentId, name: input.fullName, phone: input.phone, password };
   const emailed = input.email
     ? await sendEmail({ to: input.email, subject: `${siteConfig.name}: your Student ID and password`, text: credentialsText(creds) })
     : false;

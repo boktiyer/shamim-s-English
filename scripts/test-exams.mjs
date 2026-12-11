@@ -14,11 +14,12 @@ export async function run({ db, as, check, expectError, ADMIN, anon, aId }) {
 
   console.log("\nbatches & student IDs");
   const batches = (await db.query("select id, slug, id_prefix from public.batches order by slug")).rows;
-  check("3 default batches seeded", batches.length === 3);
+  check("4 default batches seeded", batches.length === 4);
   const bySlug = Object.fromEntries(batches.map((b) => [b.slug, b]));
   check("admission prefix SE25", bySlug.admission?.id_prefix === "SE25");
   check("hsc-2027 prefix 2627", bySlug["hsc-2027"]?.id_prefix === "2627");
   check("hsc-2028 prefix 2628", bySlug["hsc-2028"]?.id_prefix === "2628");
+  check("hsc-final-revision prefix REV26", bySlug["hsc-final-revision"]?.id_prefix === "REV26");
   const adm = bySlug.admission.id;
   const h27 = bySlug["hsc-2027"].id;
 

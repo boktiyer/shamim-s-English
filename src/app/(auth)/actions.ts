@@ -9,6 +9,7 @@ import { getSupabaseEnv } from "@/lib/supabase/env";
 import { getCurrentUser, requireUser } from "@/lib/auth/dal";
 import { safeNextPath } from "@/lib/auth/redirects";
 import { isEmailConfigured, sendEmail } from "@/lib/email";
+import { loginEmailFor } from "@/lib/auth/accounts";
 import {
   forgotIdentifierSchema,
   forgotPasswordSchema,
@@ -128,11 +129,22 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   const adminDb = createAdminClient();
   let account: LoginAccount | null = null;
   if (adminDb) {
-    const query = adminDb
-      .from("profiles")
-      .select("id, email, role, account_status, failed_login_count, locked_until, must_change_password");
-    const { data } = await (isEmail ? query.eq("email", identifier) : query.eq("student_id", identifier)).maybeSingle();
+    const selectCols = "id, email, role, account_status, failed_login_count, locked_until, must_change_password";
+    const { data } = await (
+      isEmail
+        ? adminDb.from("profiles").select(selectCols).eq("email", identifier)
+        : adminDb.from("profiles").select(selectCols).eq("student_id", identifier)
+    ).maybeSingle();
     account = data as LoginAccount | null;
+    // Fallback for earlier accounts whose auth email used the batch ID while profiles.student_id got SE...
+    if (!account && !isEmail) {
+      const { data: byLoginEmail } = await adminDb
+        .from("profiles")
+        .select(selectCols)
+        .eq("email", loginEmailFor(identifier))
+        .maybeSingle();
+      account = byLoginEmail as LoginAccount | null;
+    }
   } else if (!isEmail) {
     return { error: "Student ID login isn't available yet. Please try again later.", values };
   }

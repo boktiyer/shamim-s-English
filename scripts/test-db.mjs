@@ -484,6 +484,33 @@ const gv2 = (await as(SERVICE, "select public.guest_record_tab_violation($1, $2,
 const g3Result = (await as(SERVICE, "select public.guest_get_attempt_result($1, $2) as r", [g3, g3Attempt])).rows[0].r;
 check("guest batch exam 1st warning -> 2nd auto-submit saves latest answers (4 marks)", gv1.violation_count === 1 && gv1.status === "in_progress" && gv2.violation_count === 2 && gv2.auto_submitted_reason === "tab_switch_limit" && Number(g3Result.score) === 4);
 
+console.log("\nstudent ID & batch sync on account creation");
+const fallbackUid = (
+  await db.query(
+    "insert into auth.users (email, raw_user_meta_data) values ('2627099@students.shamims-english.vercel.app', $1) returning id",
+    [JSON.stringify({ full_name: "Sync Student", phone: "01852294059" })]
+  )
+).rows[0].id;
+const beforeSync = (await db.query("select student_id, batch_id from public.profiles where id=$1", [fallbackUid])).rows[0];
+check("trigger fallback starts with SE prefix and null batch", /^SE/.test(beforeSync.student_id) && beforeSync.batch_id === null);
+await expectError("student cannot call finalize_created_student_profile", () =>
+  as(A, "select public.finalize_created_student_profile($1, '2627099', $2)", [fallbackUid, sharedBatch])
+);
+await expectError("admin cannot call finalize_created_student_profile directly", () =>
+  as(ADMIN, "select public.finalize_created_student_profile($1, '2627099', $2)", [fallbackUid, sharedBatch])
+);
+const syncedId = (
+  await as(SERVICE, "select public.finalize_created_student_profile($1, '2627099', $2, 'sync@test.com', true) as id", [
+    fallbackUid,
+    sharedBatch,
+  ])
+).rows[0].id;
+const afterSync = (await db.query("select student_id, batch_id, contact_email, must_change_password from public.profiles where id=$1", [fallbackUid])).rows[0];
+check("service_role finalize syncs batch student_id & batch_id", syncedId === "2627099" && afterSync.student_id === "2627099" && afterSync.batch_id === sharedBatch && afterSync.contact_email === "sync@test.com" && afterSync.must_change_password === true);
+await expectError("student_id still locked for admin after finalize", () =>
+  as(ADMIN, "update public.profiles set student_id='2627999' where id=$1", [fallbackUid]), /Student ID cannot be changed/
+);
+
 console.log("\nmisc");
 const before = (await db.query("select updated_at from public.courses where id=$1", [course])).rows[0].updated_at;
 await new Promise((r) => setTimeout(r, 20));
